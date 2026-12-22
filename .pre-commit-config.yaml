@@ -1,0 +1,10 @@
+# Formatting and linting with ruff using ruff.toml.
+# Install once with `pre-commit install`; run on all files with
+# `pre-commit run --all-files`.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.21
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format

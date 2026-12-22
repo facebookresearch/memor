@@ -1,0 +1,51 @@
+name: CPU and package smoke tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      HF_HUB_OFFLINE: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install '.[dev,colmap-test]' build
+      - name: Lint and format check
+        run: |
+          ruff check --config ruff.toml memor demo scripts tests
+          ruff format --check --config ruff.toml memor demo scripts tests
+      - name: Run CPU tests with the real COLMAP reader
+        run: |
+          python -c 'import pycolmap; assert hasattr(pycolmap, "Rig")'
+          python -m pytest -m 'not cuda'
+      - name: Check release artifacts and installed entry points
+        run: |
+          python -m build
+          python scripts/check_release.py dist
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          cd "$RUNNER_TEMP"
+          memor-demo --help
+          memor-infer --help
+          memor-export-colmap --help
+          memor-benchmark-memory --help
+      - name: Verify tests collect from the sdist
+        run: |
+          tar -xf dist/*.tar.gz -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"/memor-*/
+          python -m pytest -q --collect-only tests
