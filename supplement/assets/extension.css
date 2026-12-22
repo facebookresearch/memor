@@ -269,16 +269,7 @@ main.home-page .quick-overview {
     transform: rotate(90deg);
   }
 }
-@media (max-width: 1120px) {
-  .bar .quick {
-    display: flex;
-  }
-  .bar .quick a:not([href$="#memeor"], [href$="#quest"], [href$="#films"]) {
-    display: none;
-  }
-}
 @media (max-width: 820px) {
-  .bar .quick a:not([href$="#memeor"]),
   .bar .search-open span {
     display: none;
   }
@@ -333,16 +324,6 @@ main.home-page .quick-overview {
   }
   .bar .search-open {
     width: 32px;
-  }
-}
-@media (max-width: 380px) {
-  .bar .quick {
-    display: none;
-  }
-}
-@media (max-width: 359px) {
-  .bar .resources > a:not(.solid) {
-    display: none;
   }
 }
 /* Static navigation stays reachable without scripts, including on phones. */

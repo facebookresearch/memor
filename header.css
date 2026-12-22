@@ -23,7 +23,33 @@
     gap: 15px;
   }
 }
-@media (min-width: 1121px) and (max-width: 1210px) {
+/* Show the section links as one group or leave them to Contents. The
+   project resources (Code, Weights and Paper) are independent of the menu. */
+#guide .project-sections {
+  display: none;
+}
+@media not all and (min-width: 1024px) {
+  .bar .navrow .quick,
+  .bar .navrow .resources > .supplement-link {
+    display: none;
+  }
+  #guide .project-sections {
+    display: block;
+    margin-top: 8px;
+  }
+  #guide .project-sections a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 5px 0;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1210px) {
+  .bar .navrow .contents-toggle {
+    width: 44px;
+    flex: none;
+    justify-content: center;
+  }
   .bar .navrow .contents-toggle span {
     position: absolute;
     clip-path: inset(50%);
@@ -31,9 +57,11 @@
     height: 1px;
   }
 }
-@media (max-width: 970px) {
-  .bar .navrow .quick a:not([href$="#memeor"]) {
-    display: none !important;
+@media (min-width: 1024px) and (max-width: 1120px) {
+  .bar .navrow,
+  .bar .navrow .quick,
+  .bar .navrow .resources {
+    gap: 12px;
   }
 }
 @media (max-width: 700px) {
@@ -43,11 +71,6 @@
   }
   .bar .navrow .resources {
     gap: 14px;
-  }
-  .bar .navrow .quick {
-    display: flex;
-    align-items: center;
-    gap: 0;
   }
   .bar .navrow .solid svg,
   .bar .navrow .long-read {
@@ -59,19 +82,14 @@
   .bar .navrow .resources .solid {
     padding: 0 14px;
   }
-  .bar .navrow .contents-toggle {
-    width: 32px;
-    flex: none;
-  }
+  .bar .navrow .contents-toggle,
   .bar .navrow .resources .search-open {
-    width: 30px;
+    width: 44px;
+    flex: none;
     justify-content: center;
   }
 }
 @media (max-width: 525px) {
-  .bar .navrow .resources > .supplement-link {
-    display: none;
-  }
   .bar .navrow {
     width: calc(100% - 24px);
     gap: 8px;

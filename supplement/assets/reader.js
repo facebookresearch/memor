@@ -13,6 +13,16 @@
     const input = guide.querySelector('input');
     const wide = matchMedia('(min-width: 1360px)');
     root.classList.add('enhanced');
+    // Standalone chapters list research links, not the main page sections.
+    // Mirror the complete header group inside the compact drawer. Embedded
+    // chapters use the parent page's existing table of contents instead.
+    const sections = document.createElement('nav');
+    sections.className = 'project-sections';
+    sections.setAttribute('aria-label', 'Project sections');
+    for (const link of document.querySelectorAll('.bar .quick a, .bar .supplement-link')) {
+      sections.append(link.cloneNode(true));
+    }
+    guide.querySelector('.guide-list').prepend(sections);
     function open(value) {
       root.classList.toggle('guide-open', value);
       guide.inert = !value;

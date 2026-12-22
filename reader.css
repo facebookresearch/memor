@@ -286,14 +286,6 @@ body {
     font-size: 16px;
   }
 }
-@media (max-width: 1120px) {
-  .quick {
-    display: none;
-  }
-  .contents-toggle span {
-    display: block;
-  }
-}
 @media (max-width: 700px) {
   .navrow {
     gap: 10px;

@@ -334,19 +334,7 @@ html body .bodycopy {
     padding-bottom: 120px;
   }
 }
-@media (max-width: 1120px) {
-  .navrow .quick {
-    display: flex;
-    gap: 18px;
-  }
-  .quick a:not([href="#memeor"]):not([href="#quest"]):not([href="#films"]) {
-    display: none;
-  }
-}
 @media (max-width: 820px) {
-  .quick a:not([href="#memeor"]) {
-    display: none !important;
-  }
   .navrow {
     gap: 12px;
   }
@@ -362,16 +350,6 @@ html body .bodycopy {
   }
 }
 @media (max-width: 700px) {
-  .navrow .quick,
-  .navrow .quick a {
-    min-height: 44px;
-  }
-  .navrow .quick a {
-    font-weight: 600;
-  }
-  .quick a[href="#memeor"] {
-    letter-spacing: -0.025em;
-  }
   .navrow .resources .solid {
     padding: 0 14px;
   }
@@ -502,9 +480,6 @@ html body .bodycopy {
   }
 }
 @media (max-width: 359px) {
-  .navrow .resources > a[href="#supplement"] {
-    display: none;
-  }
   .navrow {
     width: calc(100% - 28px);
     gap: 10px;
