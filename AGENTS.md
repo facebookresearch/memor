@@ -33,7 +33,7 @@
 | `docs/` | API, architecture/model contracts, standalone kernels, installation, and release checks |
 | `tests/` | pytest suite (including `tests/test_external_custom_decoder.py` demonstrating external extensibility) |
 
-Checkpoints are single `.safetensors` state dicts paired with an optional `config.json` (shared cleanly by `Memor.from_checkpoint` and `GeometryDecoder.from_checkpoint` via `safe_open` with zero weight duplication), plus optional standalone head checkpoints (`track_head.safetensors`, `grounding_head.safetensors`, `navigation.safetensors`).
+Checkpoints are single `.safetensors` state dicts paired with an optional `config.json` (shared cleanly by `Memor.from_pretrained` / `from_checkpoint` and `GeometryDecoder.from_pretrained` / `from_checkpoint` via `safe_open` with zero weight duplication), plus optional standalone task decoder checkpoints under `tracking/`, `grounding/`, and `navigation/` on Hugging Face Hub (`facebook/memor`, or local `model.safetensors` / legacy `track_head.safetensors`, `grounding_head.safetensors`, `navigation.safetensors`).
 
 ## Conventions
 

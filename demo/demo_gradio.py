@@ -58,6 +58,7 @@ from memor.cli._arguments import (
     video_frames,
 )
 from memor.inference import MemorInference, load_images
+from memor.models.memor import DEFAULT_HUB_REPO_ID
 from memor.utils.colmap import write_colmap_zip
 from memor.utils.edges import non_edge_masks
 from memor.utils.export import point_cloud, write_ply
@@ -649,9 +650,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--checkpoint",
-        required=True,
+        default=DEFAULT_HUB_REPO_ID,
         type=str,
-        help="Memor .safetensors file, local model directory, or Hugging Face repo ID",
+        help=(
+            "Memor .safetensors file, local model directory, or Hugging Face repo ID "
+            f"(default: {DEFAULT_HUB_REPO_ID})"
+        ),
     )
     parser.add_argument(
         "--device",

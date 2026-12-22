@@ -13,9 +13,9 @@ decoder (:mod:`memor.decoders` or external third-party packages) owns its own
 projection and KV/memory bank::
 
     opts = dict(device="cuda", backend="accelerated")
-    model = Memor.from_checkpoint("memor/model.safetensors", **opts)
-    geometry = GeometryDecoder.from_checkpoint("memor/model.safetensors", **opts)
-    tracker = TrackingDecoder.from_checkpoint("track_head", **opts)
+    model = Memor.from_pretrained(**opts)
+    geometry = GeometryDecoder.from_pretrained(**opts)
+    tracker = TrackingDecoder.from_pretrained(**opts)
 
     with model.build_memory(images[:16]) as memory:
         geom = geometry.decode(memory)

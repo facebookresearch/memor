@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -41,7 +41,7 @@ if TYPE_CHECKING:
     from memor.decoders.geometry import GeometryDecoder, GeometryPrediction
     from memor.memory import SceneMemory
 
-DEFAULT_HUB_REPO_ID = "facebook/Memor-0"
+DEFAULT_HUB_REPO_ID = "facebook/memor"
 DEFAULT_CHECKPOINT_FILENAME = "model.safetensors"
 DEFAULT_CONFIG_FILENAME = "config.json"
 
@@ -59,8 +59,11 @@ def _load_config_json(config_path: Path) -> dict[str, Any]:
 def resolve_pretrained_checkpoint(
     pretrained_model_name_or_path: str | Path = DEFAULT_HUB_REPO_ID,
     *,
+    subfolder: str | None = None,
     filename: str = DEFAULT_CHECKPOINT_FILENAME,
     config_filename: str = DEFAULT_CONFIG_FILENAME,
+    fallback_filenames: Sequence[str] = (),
+    fallback_config_filenames: Sequence[str] = (),
     revision: str | None = None,
     cache_dir: str | Path | None = None,
     token: str | bool | None = None,
@@ -68,16 +71,37 @@ def resolve_pretrained_checkpoint(
 ) -> tuple[Path, dict[str, Any] | None]:
     """Resolve a local checkpoint file, local model directory, or Hugging Face Hub repo."""
     candidate = Path(pretrained_model_name_or_path).expanduser()
+    config_candidates = (config_filename, *fallback_config_filenames)
     if candidate.is_file():
-        sibling_config = candidate.parent / config_filename
-        config = _load_config_json(sibling_config) if sibling_config.is_file() else None
+        config: dict[str, Any] | None = None
+        for cfg_name in config_candidates:
+            sibling_config = candidate.parent / cfg_name
+            if sibling_config.is_file():
+                config = _load_config_json(sibling_config)
+                break
         return candidate, config
     if candidate.is_dir():
-        weights_path = candidate / filename
-        if not weights_path.is_file():
-            raise FileNotFoundError(f"Expected checkpoint file {weights_path} in {candidate}.")
-        config_path = candidate / config_filename
-        config = _load_config_json(config_path) if config_path.is_file() else None
+        search_dir = (
+            candidate / subfolder
+            if subfolder is not None and (candidate / subfolder).is_dir()
+            else candidate
+        )
+        weights_path: Path | None = None
+        for name in (filename, *fallback_filenames):
+            probe = search_dir / name
+            if probe.is_file():
+                weights_path = probe
+                break
+        if weights_path is None:
+            raise FileNotFoundError(
+                f"Expected checkpoint file {search_dir / filename} in {search_dir}."
+            )
+        config = None
+        for cfg_name in config_candidates:
+            config_path = search_dir / cfg_name
+            if config_path.is_file():
+                config = _load_config_json(config_path)
+                break
         return weights_path, config
 
     try:
@@ -89,29 +113,25 @@ def resolve_pretrained_checkpoint(
         ) from error
 
     repo_id = str(pretrained_model_name_or_path)
-    config: dict[str, Any] | None = None
+    dl_kwargs: dict[str, Any] = {
+        "repo_id": repo_id,
+        "revision": revision,
+        "cache_dir": cache_dir,
+        "token": token,
+        "local_files_only": local_files_only,
+    }
+    if subfolder is not None:
+        dl_kwargs["subfolder"] = subfolder
+
+    config = None
     try:
-        config_file = hf_hub_download(
-            repo_id=repo_id,
-            filename=config_filename,
-            revision=revision,
-            cache_dir=cache_dir,
-            token=token,
-            local_files_only=local_files_only,
-        )
+        config_file = hf_hub_download(filename=config_filename, **dl_kwargs)
     except (EntryNotFoundError, LocalEntryNotFoundError):
         config = None
     else:
         config = _load_config_json(Path(config_file))
 
-    weights_file = hf_hub_download(
-        repo_id=repo_id,
-        filename=filename,
-        revision=revision,
-        cache_dir=cache_dir,
-        token=token,
-        local_files_only=local_files_only,
-    )
+    weights_file = hf_hub_download(filename=filename, **dl_kwargs)
     return Path(weights_file), config
 
 

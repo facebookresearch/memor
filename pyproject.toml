@@ -23,7 +23,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://memor-paper.github.io/"
 Repository = "https://github.com/facebookresearch/memor"
-Weights = "https://huggingface.co/facebook/Memor-0"
+Weights = "https://huggingface.co/facebook/memor"
 
 [project.scripts]
 memor-infer = "memor.cli.infer:main"

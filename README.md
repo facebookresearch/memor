@@ -7,7 +7,7 @@
 <a href="https://memor-paper.github.io/assets/memor_paper.pdf"><img src="https://img.shields.io/badge/Paper-PDF-b31b1b" alt="Paper (PDF)"></a>
 <a href="https://arxiv.org/abs/XXXX.XXXXX"><img src="https://img.shields.io/badge/arXiv-Coming_Soon-b31b1b" alt="arXiv"></a>
 <a href="https://memor-paper.github.io/"><img src="https://img.shields.io/badge/Project_Page-Memor-007ec6" alt="Project Page"></a>
-<a href="https://huggingface.co/facebook/Memor-0"><img src="https://img.shields.io/badge/Hugging_Face-Memor--0-orange" alt="Hugging Face Memor-0 Weights"></a>
+<a href="https://huggingface.co/facebook/memor"><img src="https://img.shields.io/badge/Hugging_Face-Memor-orange" alt="Hugging Face Memor Weights"></a>
 
 <p>
   <a href="https://nik-v9.github.io/">Nikhil Keetha</a><sup>1,2</sup> &nbsp;
@@ -57,14 +57,14 @@ from memor import *
 # Optional shared device/backend dict (works identically for the encoder and every decoder):
 opts = dict(device="cuda", backend="accelerated")
 
-# 1. Load the scene-memory encoder (Memor-0 checkpoint):
-model = Memor.from_checkpoint("Memor-0/model.safetensors", **opts)
+# 1. Load the scene-memory encoder from Hugging Face Hub (defaults to "facebook/memor"):
+model = Memor.from_pretrained(**opts)
 
 # 2. Load each task decoder independently (default package ships DPT + linear; pass pointmap_head="linear" for linear):
-geometry = GeometryDecoder.from_checkpoint("Memor-0/model.safetensors", **opts)
-tracker  = TrackingDecoder.from_checkpoint("track_head", **opts)
-grounder = GroundingDecoder.from_checkpoint("grounding_head", **opts)
-nav      = NavigationDecoder.from_checkpoint("navigation_head", **opts)
+geometry = GeometryDecoder.from_pretrained(**opts)
+tracker  = TrackingDecoder.from_pretrained(**opts)
+grounder = GroundingDecoder.from_pretrained(**opts)
+nav      = NavigationDecoder.from_pretrained(**opts)
 
 images = load_images(sorted(Path("frames").glob("*.jpg")))
 
@@ -166,7 +166,7 @@ Installing Memor registers four console commands:
 - **Interactive Gradio web demo:**
   ```bash
   python -m pip install -e ".[demo]"
-  python demo/demo_gradio.py --checkpoint model.safetensors --backend accelerated --port 7860
+  python demo/demo_gradio.py --backend accelerated --port 7860
   ```
 
 See [demo/README.md](demo/README.md) for complete CLI examples, NPZ/PLY schemas, and COLMAP export details.

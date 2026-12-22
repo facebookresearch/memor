@@ -34,12 +34,18 @@ from memor.models.folding import (
     cast_navigation_decoder_weights,
     fold_navigation_decoder_weights,
 )
+from memor.models.memor import (
+    DEFAULT_CHECKPOINT_FILENAME,
+    DEFAULT_HUB_REPO_ID,
+    resolve_pretrained_checkpoint,
+)
 from memor.utils.geometry import quaternion_to_rotation_matrix
 
 FLOW_TIME_EMBEDDING_SCALE: float = 1000.0
 DEFAULT_SOURCE_FLOOR_M: float = 0.48682
 DEFAULT_MEMOR_FLOOR: float = 0.024194164315335352
 
+DEFAULT_NAVIGATION_SUBFOLDER = "navigation"
 DEFAULT_NAVIGATION_CHECKPOINT_FILENAME = "navigation.safetensors"
 DEFAULT_NAVIGATION_CONFIG_FILENAME = "config.json"
 
@@ -965,6 +971,59 @@ class NavigationHead(nn.Module):
 
         decoder.to(target_device)
         return decoder
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        pretrained_model_name_or_path: str | Path = DEFAULT_HUB_REPO_ID,
+        *,
+        subfolder: str | None = DEFAULT_NAVIGATION_SUBFOLDER,
+        filename: str = DEFAULT_CHECKPOINT_FILENAME,
+        revision: str | None = None,
+        cache_dir: str | Path | None = None,
+        token: str | bool | None = None,
+        local_files_only: bool = False,
+        navigation_config: NavigationConfig | Mapping[str, Any] | None = None,
+        device: str | torch.device = "cpu",
+        compute_dtype: torch.dtype | None = None,
+        fold_weights: bool = False,
+        store_weights_in_compute_dtype: bool = False,
+    ) -> NavigationHead:
+        """Load :class:`NavigationHead` from Hugging Face Hub or a local directory/checkpoint."""
+        checkpoint_path, resolved_config = resolve_pretrained_checkpoint(
+            pretrained_model_name_or_path,
+            subfolder=subfolder,
+            filename=filename,
+            config_filename=DEFAULT_NAVIGATION_CONFIG_FILENAME,
+            fallback_filenames=(DEFAULT_NAVIGATION_CHECKPOINT_FILENAME,),
+            fallback_config_filenames=("navigation_config.json",),
+            revision=revision,
+            cache_dir=cache_dir,
+            token=token,
+            local_files_only=local_files_only,
+        )
+        hub_cfg: dict[str, Any] | None = None
+        if resolved_config is not None:
+            model_type = resolved_config.get("model_type")
+            if model_type != "memor" and not (
+                "encoder_depth" in resolved_config and model_type != "memor_navigation"
+            ):
+                hub_cfg = dict(resolved_config)
+
+        merged: NavigationConfig | Mapping[str, Any] | None = navigation_config
+        if merged is None and hub_cfg is not None:
+            merged = hub_cfg
+        elif isinstance(navigation_config, Mapping) and hub_cfg is not None:
+            merged = {**hub_cfg, **navigation_config}
+
+        return cls.from_checkpoint(
+            checkpoint_path,
+            navigation_config=merged,
+            device=device,
+            compute_dtype=compute_dtype,
+            fold_weights=fold_weights,
+            store_weights_in_compute_dtype=store_weights_in_compute_dtype,
+        )
 
 
 # Backward-compatible low-level nn.Module alias (high-level task decoder lives in memor.decoders).

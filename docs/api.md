@@ -61,15 +61,17 @@ opts = dict(
     store_weights_in_compute_dtype=True,
 )
 
-# 1. Pure scene-memory builder (loads only encoder.* and consolidator.*):
-model = Memor.from_checkpoint("Memor-0/model.safetensors", **opts)
+# 1. Pure scene-memory builder (loads only encoder.* and consolidator.* from "facebook/memor"):
+model = Memor.from_pretrained(**opts)
 
 # 2. Load any combination of task decoders independently with the same options:
 #    Default weight package ships DPT (default) + linear; pass pointmap_head="linear" to select linear.
-geometry = GeometryDecoder.from_checkpoint("Memor-0/model.safetensors", **opts)
-tracker  = TrackingDecoder.from_checkpoint("track_head/track_head.safetensors", **opts)
-grounder = GroundingDecoder.from_checkpoint("grounding_head/grounding_head.safetensors", **opts)
-nav      = NavigationDecoder.from_checkpoint("navigation_head/navigation.safetensors", **opts)
+#    Each decoder also accepts a local directory (e.g. from `hf download facebook/memor --local-dir ./ckpt`)
+#    or a direct `.safetensors` path via `.from_checkpoint(...)`.
+geometry = GeometryDecoder.from_pretrained(**opts)
+tracker  = TrackingDecoder.from_pretrained(**opts)
+grounder = GroundingDecoder.from_pretrained(**opts)
+nav      = NavigationDecoder.from_pretrained(**opts)
 
 # Optional: release resident weights for an optional decoder and reload later from its checkpoint:
 #   tracker.unload()  / tracker.reload()
@@ -77,7 +79,7 @@ nav      = NavigationDecoder.from_checkpoint("navigation_head/navigation.safeten
 #   nav.unload()      / nav.reload()
 
 # Geometry-only convenience runner (loads Memor trunk + GeometryDecoder together):
-runner = MemorInference.from_pretrained("facebook/Memor-0", device="cuda")
+runner = MemorInference.from_pretrained("facebook/memor", device="cuda")
 ```
 
 Weight optimization and quantization flags:

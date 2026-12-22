@@ -42,27 +42,48 @@ from memor.models.grounding_text import (
     BertWordPieceTokenizer,
     resolve_grounding_vocab_text,
 )
-from memor.models.memor import DEFAULT_CHECKPOINT_FILENAME, DEFAULT_CONFIG_FILENAME
+from memor.models.memor import (
+    DEFAULT_CHECKPOINT_FILENAME,
+    DEFAULT_CONFIG_FILENAME,
+    DEFAULT_HUB_REPO_ID,
+    resolve_pretrained_checkpoint,
+)
 from memor.utils.geometry import pose_matrix_to_7d, standardize_quaternion
 
 if TYPE_CHECKING:
     from memor.memory import SceneMemory
 
+DEFAULT_GROUNDING_SUBFOLDER = "grounding"
 _GROUNDING_KEY_PREFIX = "grounding_head."
+_GROUNDING_CONFIG_KEYS = frozenset(
+    {
+        "camera_encoding",
+        "text_dim",
+        "text_num_heads",
+        "text_num_layers",
+        "text_vocab_size",
+    }
+)
+
+
+def _is_flat_grounding_config(raw: Mapping[str, Any]) -> bool:
+    if raw.get("model_type") == "memor" or "encoder_depth" in raw:
+        return False
+    return bool(_GROUNDING_CONFIG_KEYS.intersection(raw.keys()))
 
 
 def _resolve_grounding_head_files(path: str | Path) -> tuple[Path, GroundingConfig | None]:
     """Resolve a standalone or combined grounding-head checkpoint file plus optional JSON config."""
     candidate = Path(path).expanduser().resolve()
     if candidate.is_dir():
-        for name in (DEFAULT_GROUNDING_HEAD_FILENAME, DEFAULT_CHECKPOINT_FILENAME):
+        for name in (DEFAULT_CHECKPOINT_FILENAME, DEFAULT_GROUNDING_HEAD_FILENAME):
             weights_file = candidate / name
             if weights_file.is_file():
                 candidate = weights_file
                 break
         else:
             raise FileNotFoundError(
-                f"Expected {DEFAULT_GROUNDING_HEAD_FILENAME} or {DEFAULT_CHECKPOINT_FILENAME} "
+                f"Expected {DEFAULT_CHECKPOINT_FILENAME} or {DEFAULT_GROUNDING_HEAD_FILENAME} "
                 f"in {candidate}."
             )
     elif not candidate.is_file():
@@ -81,6 +102,8 @@ def _resolve_grounding_head_files(path: str | Path) -> tuple[Path, GroundingConf
         raw = _load_config_json(model_json)
         if isinstance(raw.get("grounding"), Mapping):
             grounding_cfg = GroundingConfig.from_dict(raw["grounding"])
+        elif _is_flat_grounding_config(raw):
+            grounding_cfg = GroundingConfig.from_dict(raw)
     return candidate, grounding_cfg
 
 
@@ -337,6 +360,66 @@ class GroundingDecoder:
                 "store_weights_in_compute_dtype": reduced_dtype is not None,
                 "quantize": should_quantize,
             },
+        )
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        pretrained_model_name_or_path: str | Path = DEFAULT_HUB_REPO_ID,
+        *,
+        subfolder: str | None = DEFAULT_GROUNDING_SUBFOLDER,
+        filename: str = DEFAULT_CHECKPOINT_FILENAME,
+        revision: str | None = None,
+        cache_dir: str | Path | None = None,
+        token: str | bool | None = None,
+        local_files_only: bool = False,
+        grounding_config: GroundingConfig | Mapping[str, Any] | None = None,
+        vocab_path: str | Path | None = None,
+        config: InferenceConfig | Mapping[str, Any] | None = None,
+        device: str | torch.device | None = None,
+        backend: BackendMode | None = None,
+        quantize: QuantizeMode | bool | None = None,
+        compute_dtype: torch.dtype | None = None,
+        fold_weights: bool | None = None,
+        store_weights_in_compute_dtype: bool | None = None,
+    ) -> GroundingDecoder:
+        """Load :class:`GroundingDecoder` from Hugging Face Hub or a local directory/checkpoint."""
+        checkpoint_path, resolved_config = resolve_pretrained_checkpoint(
+            pretrained_model_name_or_path,
+            subfolder=subfolder,
+            filename=filename,
+            config_filename=DEFAULT_CONFIG_FILENAME,
+            fallback_filenames=(DEFAULT_GROUNDING_HEAD_FILENAME,),
+            fallback_config_filenames=(DEFAULT_GROUNDING_HEAD_CONFIG_FILENAME,),
+            revision=revision,
+            cache_dir=cache_dir,
+            token=token,
+            local_files_only=local_files_only,
+        )
+        hub_cfg: dict[str, Any] | None = None
+        if resolved_config is not None:
+            if isinstance(resolved_config.get("grounding"), Mapping):
+                hub_cfg = dict(resolved_config["grounding"])
+            elif _is_flat_grounding_config(resolved_config):
+                hub_cfg = dict(resolved_config)
+
+        merged: GroundingConfig | Mapping[str, Any] | None = grounding_config
+        if merged is None and hub_cfg is not None:
+            merged = hub_cfg
+        elif isinstance(grounding_config, Mapping) and hub_cfg is not None:
+            merged = {**hub_cfg, **grounding_config}
+
+        return cls.from_checkpoint(
+            checkpoint_path,
+            grounding_config=merged,
+            vocab_path=vocab_path,
+            config=config,
+            device=device,
+            backend=backend,
+            quantize=quantize,
+            compute_dtype=compute_dtype,
+            fold_weights=fold_weights,
+            store_weights_in_compute_dtype=store_weights_in_compute_dtype,
         )
 
     @property

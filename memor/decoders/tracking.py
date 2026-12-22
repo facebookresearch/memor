@@ -47,16 +47,38 @@ from memor.models.folding import (
     fold_track_decoder,
     fold_vct_exporter_norm,
 )
-from memor.models.memor import DEFAULT_CHECKPOINT_FILENAME, DEFAULT_CONFIG_FILENAME
+from memor.models.memor import (
+    DEFAULT_CHECKPOINT_FILENAME,
+    DEFAULT_CONFIG_FILENAME,
+    DEFAULT_HUB_REPO_ID,
+    resolve_pretrained_checkpoint,
+)
 
 if TYPE_CHECKING:
     from memor.memory import SceneMemory
 
 TrackCameraFrame = int | Literal["source", "target"]
 
+DEFAULT_TRACKING_SUBFOLDER = "tracking"
 _TRACK_KEY_PREFIX = "track_decoder."
 _VCT_KEY_PREFIX = "vct_kv_exporter."
 _MAX_TRACK_DECODE_TOKENS_PER_CHUNK = 16_384
+_TRACK_HEAD_CONFIG_KEYS = frozenset(
+    {
+        "conditioning_combine",
+        "conditioning_frames",
+        "displacement_eps",
+        "frame_token",
+        "head_channels",
+        "uv_mean",
+        "uv_std",
+        "uv_target",
+    }
+)
+
+
+def _is_flat_track_head_config(raw: Mapping[str, Any]) -> bool:
+    return bool(_TRACK_HEAD_CONFIG_KEYS.intersection(raw.keys()))
 
 
 def _resolve_track_head_files(
@@ -65,14 +87,14 @@ def _resolve_track_head_files(
     """Resolve a standalone or combined track-head checkpoint file plus optional JSON configs."""
     candidate = Path(path).expanduser().resolve()
     if candidate.is_dir():
-        for name in (DEFAULT_TRACK_HEAD_FILENAME, DEFAULT_CHECKPOINT_FILENAME):
+        for name in (DEFAULT_CHECKPOINT_FILENAME, DEFAULT_TRACK_HEAD_FILENAME):
             weights_file = candidate / name
             if weights_file.is_file():
                 candidate = weights_file
                 break
         else:
             raise FileNotFoundError(
-                f"Expected {DEFAULT_TRACK_HEAD_FILENAME} or {DEFAULT_CHECKPOINT_FILENAME} "
+                f"Expected {DEFAULT_CHECKPOINT_FILENAME} or {DEFAULT_TRACK_HEAD_FILENAME} "
                 f"in {candidate}."
             )
     elif not candidate.is_file():
@@ -96,6 +118,8 @@ def _resolve_track_head_files(
                 track_cfg = model_cfg.track_head
         elif track_cfg is None and isinstance(raw_model.get("track_head"), Mapping):
             track_cfg = TrackHeadConfig.from_dict(raw_model["track_head"])
+        elif track_cfg is None and _is_flat_track_head_config(raw_model):
+            track_cfg = TrackHeadConfig.from_dict(raw_model)
     return candidate, track_cfg, model_cfg
 
 
@@ -438,6 +462,79 @@ class TrackingDecoder:
                 "store_weights_in_compute_dtype": reduced_dtype is not None,
                 "quantize": should_quantize,
             },
+        )
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        pretrained_model_name_or_path: str | Path = DEFAULT_HUB_REPO_ID,
+        *,
+        subfolder: str | None = DEFAULT_TRACKING_SUBFOLDER,
+        filename: str = DEFAULT_CHECKPOINT_FILENAME,
+        revision: str | None = None,
+        cache_dir: str | Path | None = None,
+        token: str | bool | None = None,
+        local_files_only: bool = False,
+        model_config: MemorConfig | Mapping[str, Any] | None = None,
+        track_config: TrackHeadConfig | Mapping[str, Any] | None = None,
+        vct_kv_exporter: VCTKVExporter | None = None,
+        config: InferenceConfig | Mapping[str, Any] | None = None,
+        device: str | torch.device | None = None,
+        backend: BackendMode | None = None,
+        quantize: QuantizeMode | bool | None = None,
+        compute_dtype: torch.dtype | None = None,
+        fold_weights: bool | None = None,
+        store_weights_in_compute_dtype: bool | None = None,
+    ) -> TrackingDecoder:
+        """Load :class:`TrackingDecoder` from Hugging Face Hub or a local directory/checkpoint."""
+        checkpoint_path, resolved_config = resolve_pretrained_checkpoint(
+            pretrained_model_name_or_path,
+            subfolder=subfolder,
+            filename=filename,
+            config_filename=DEFAULT_CONFIG_FILENAME,
+            fallback_filenames=(DEFAULT_TRACK_HEAD_FILENAME,),
+            fallback_config_filenames=(DEFAULT_TRACK_HEAD_CONFIG_FILENAME,),
+            revision=revision,
+            cache_dir=cache_dir,
+            token=token,
+            local_files_only=local_files_only,
+        )
+        hub_model_cfg: dict[str, Any] | None = None
+        hub_track_cfg: dict[str, Any] | None = None
+        if resolved_config is not None:
+            if resolved_config.get("model_type") == "memor" or "embed_dim" in resolved_config:
+                hub_model_cfg = dict(resolved_config)
+                if isinstance(resolved_config.get("track_head"), Mapping):
+                    hub_track_cfg = dict(resolved_config["track_head"])
+            elif isinstance(resolved_config.get("track_head"), Mapping):
+                hub_track_cfg = dict(resolved_config["track_head"])
+            elif _is_flat_track_head_config(resolved_config):
+                hub_track_cfg = dict(resolved_config)
+
+        merged_model: MemorConfig | Mapping[str, Any] | None = model_config
+        if merged_model is None and hub_model_cfg is not None:
+            merged_model = hub_model_cfg
+        elif isinstance(model_config, Mapping) and hub_model_cfg is not None:
+            merged_model = {**hub_model_cfg, **model_config}
+
+        merged_track: TrackHeadConfig | Mapping[str, Any] | None = track_config
+        if merged_track is None and hub_track_cfg is not None:
+            merged_track = hub_track_cfg
+        elif isinstance(track_config, Mapping) and hub_track_cfg is not None:
+            merged_track = {**hub_track_cfg, **track_config}
+
+        return cls.from_checkpoint(
+            checkpoint_path,
+            model_config=merged_model,
+            track_config=merged_track,
+            vct_kv_exporter=vct_kv_exporter,
+            config=config,
+            device=device,
+            backend=backend,
+            quantize=quantize,
+            compute_dtype=compute_dtype,
+            fold_weights=fold_weights,
+            store_weights_in_compute_dtype=store_weights_in_compute_dtype,
         )
 
     @property

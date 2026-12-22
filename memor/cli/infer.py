@@ -56,6 +56,7 @@ from memor.cli._arguments import (
 from memor.decoders.geometry import GeometryDecoder
 from memor.inference import load_images
 from memor.memory import SceneMemory
+from memor.models.memor import DEFAULT_HUB_REPO_ID
 from memor.utils.export import point_cloud, write_ply
 
 
@@ -106,9 +107,12 @@ def main() -> None:
     )
     parser.add_argument(
         "--checkpoint",
-        required=True,
+        default=DEFAULT_HUB_REPO_ID,
         type=str,
-        help="Memor .safetensors file, local model directory, or Hugging Face repo ID",
+        help=(
+            "Memor .safetensors file, local model directory, or Hugging Face repo ID "
+            f"(default: {DEFAULT_HUB_REPO_ID})"
+        ),
     )
     parser.add_argument(
         "--images",

@@ -37,6 +37,7 @@ Summary of tests in this file:
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 
 import numpy as np
@@ -48,18 +49,28 @@ from safetensors.torch import save_file
 from memor import (
     GeometryDecoder,
     GeometryPrediction,
+    GroundingConfig,
+    GroundingDecoder,
     ImageSequence,
     ImageTransform,
     InferenceConfig,
     Memor,
     MemorConfig,
     MemorInference,
+    NavigationConfig,
+    NavigationDecoder,
     PosePrediction,
+    TrackHeadConfig,
+    TrackingDecoder,
     inference_size_hw,
     load_image_sequence,
     load_images,
 )
-from tests.conftest import make_tiny_model, save_standalone_checkpoint
+from memor.models.decoders import TrackDecoder
+from memor.models.grounding import GroundingHead
+from memor.models.grounding_text import GROUNDING_VOCAB_METADATA_KEY
+from memor.models.navigation import NavigationHead
+from tests.conftest import make_tiny_config, make_tiny_model, save_standalone_checkpoint
 
 
 def _assert_same_state_dict(left: Memor | GeometryDecoder, right: Memor | GeometryDecoder) -> None:
@@ -244,11 +255,159 @@ def test_from_pretrained_local_and_mocked_hub(
         return str(tiny_checkpoint_dir / filename)
 
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", fake_download)
-    runner = MemorInference.from_pretrained("facebook/Memor-0", device="cpu")
+    runner = MemorInference.from_pretrained(device="cpu")
     _assert_same_state_dict(runner.model, tiny_model)
     assert fetched == [
-        ("facebook/Memor-0", "config.json"),
-        ("facebook/Memor-0", "model.safetensors"),
+        ("facebook/memor", "config.json"),
+        ("facebook/memor", "model.safetensors"),
+    ]
+
+
+def test_task_decoders_from_pretrained_local_and_mocked_hub(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import huggingface_hub
+
+    repo_dir = tmp_path / "memor_hf_repo"
+    (repo_dir / "tracking").mkdir(parents=True)
+    (repo_dir / "grounding").mkdir(parents=True)
+    (repo_dir / "navigation").mkdir(parents=True)
+
+    # 1. Tracking head in tracking/{config.json, model.safetensors}
+    base_cfg = make_tiny_config()
+    track_cfg = TrackHeadConfig(
+        conditioning_combine="concat_mlp",
+        conditioning_frames="src_tgt",
+        frame_token="memory_mean",
+        head_channels=10,
+        uv_target="offset",
+        displacement_eps=2e-4,
+    )
+    track_mod = TrackDecoder(base_cfg, track_cfg).eval()
+    save_file(
+        {f"track_decoder.{k}": v.contiguous() for k, v in track_mod.state_dict().items()},
+        str(repo_dir / "tracking" / "model.safetensors"),
+    )
+    (repo_dir / "tracking" / "config.json").write_text(
+        json.dumps(track_cfg.to_dict(), indent=2),
+        encoding="utf-8",
+    )
+
+    # 2. Grounding head in grounding/{config.json, model.safetensors}
+    ground_cfg = GroundingConfig(
+        dim=64,
+        num_heads=4,
+        depth=2,
+        mlp_ratio=3.0,
+        mlp_hidden_dim=128,
+        text_dim=32,
+        text_num_layers=2,
+        text_num_heads=4,
+        text_intermediate_size=64,
+        text_vocab_size=64,
+        text_max_length=128,
+    )
+    ground_mod = GroundingHead(ground_cfg).eval()
+    vocab = "\n".join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "the", "red", "chair"])
+    save_file(
+        {f"grounding_head.{k}": v.contiguous() for k, v in ground_mod.state_dict().items()},
+        str(repo_dir / "grounding" / "model.safetensors"),
+        metadata={GROUNDING_VOCAB_METADATA_KEY: vocab},
+    )
+    (repo_dir / "grounding" / "config.json").write_text(
+        json.dumps(ground_cfg.to_dict(), indent=2),
+        encoding="utf-8",
+    )
+
+    # 3. Navigation head in navigation/{config.json, model.safetensors}
+    nav_cfg = NavigationConfig(
+        embed_dim=64,
+        num_heads=4,
+        vct_depth=2,
+        mlp_ratio=3.0,
+        mlp_hidden_dim=128,
+        readout_hidden_dim=32,
+        goal_intermediate_dims=(16, 32),
+        horizon=8,
+        default_steps=6,
+    )
+    nav_mod = NavigationHead(nav_cfg).eval()
+    save_file(
+        {k: v.contiguous() for k, v in nav_mod.state_dict().items()},
+        str(repo_dir / "navigation" / "model.safetensors"),
+    )
+    (repo_dir / "navigation" / "config.json").write_text(
+        json.dumps(nav_cfg.to_dict(), indent=2),
+        encoding="utf-8",
+    )
+
+    # Local repo root resolves subfolders automatically and reads flat config.json.
+    tracker_local = TrackingDecoder.from_pretrained(repo_dir, device="cpu")
+    assert tracker_local.track_config.displacement_eps == pytest.approx(2e-4)
+    assert tracker_local.track_decoder is not None
+    for k, v in track_mod.state_dict().items():
+        assert torch.equal(tracker_local.track_decoder.state_dict()[k], v)
+
+    grounder_local = GroundingDecoder.from_pretrained(repo_dir, device="cpu")
+    assert grounder_local.config.text_max_length == 128
+    assert grounder_local.grounding_head is not None
+    for k, v in ground_mod.state_dict().items():
+        assert torch.equal(grounder_local.grounding_head.state_dict()[k], v)
+
+    nav_local = NavigationDecoder.from_pretrained(repo_dir, device="cpu")
+    assert nav_local.config.default_steps == 6
+    assert nav_local.head is not None
+    for k, v in nav_mod.state_dict().items():
+        assert torch.equal(nav_local.head.state_dict()[k], v)
+
+    # Direct subfolder paths also work with both from_pretrained and from_checkpoint.
+    assert TrackingDecoder.from_checkpoint(
+        repo_dir / "tracking", device="cpu"
+    ).track_config.displacement_eps == pytest.approx(2e-4)
+    assert (
+        GroundingDecoder.from_checkpoint(
+            repo_dir / "grounding", device="cpu"
+        ).config.text_max_length
+        == 128
+    )
+    assert (
+        NavigationDecoder.from_checkpoint(
+            repo_dir / "navigation", device="cpu"
+        ).config.default_steps
+        == 6
+    )
+
+    # Mocked HF Hub downloads fetch <subfolder>/config.json and <subfolder>/model.safetensors.
+    fetched: list[tuple[str, str | None, str, str | None]] = []
+
+    def fake_download(
+        *,
+        repo_id: str,
+        filename: str,
+        subfolder: str | None = None,
+        revision: str | None = None,
+        **_kwargs,
+    ) -> str:
+        fetched.append((repo_id, subfolder, filename, revision))
+        assert subfolder is not None
+        return str(repo_dir / subfolder / filename)
+
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", fake_download)
+    tracker_hub = TrackingDecoder.from_pretrained(revision="v1.0", device="cpu")
+    grounder_hub = GroundingDecoder.from_pretrained(revision="v1.0", device="cpu")
+    nav_hub = NavigationDecoder.from_pretrained(revision="v1.0", device="cpu")
+
+    assert tracker_hub.track_config.displacement_eps == pytest.approx(2e-4)
+    assert grounder_hub.config.text_max_length == 128
+    assert nav_hub.config.default_steps == 6
+    assert fetched == [
+        ("facebook/memor", "tracking", "config.json", "v1.0"),
+        ("facebook/memor", "tracking", "model.safetensors", "v1.0"),
+        ("facebook/memor", "grounding", "config.json", "v1.0"),
+        ("facebook/memor", "grounding", "model.safetensors", "v1.0"),
+        ("facebook/memor", "navigation", "config.json", "v1.0"),
+        ("facebook/memor", "navigation", "model.safetensors", "v1.0"),
     ]
 
 
