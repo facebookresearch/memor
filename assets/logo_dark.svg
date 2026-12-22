@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 111" fill="#f5f4eb" role="img" aria-label="Memor">
+  <path id="m" d="M0 109V3h20l37 58L94 3h20v106H93V39L61 93h-8L21 39v70Z"/>
+  <path d="M135 3h82v20h-60v21h51v20h-51v25h60v20h-82Z"/>
+  <use href="#m" x="238"/>
+  <path fill-rule="evenodd" d="M430 1C477 1 486 9 486 54v4c0 44-9 53-56 53s-57-9-57-53v-4c0-45 10-53 57-53Zm0 21c-31 0-36 5-36 33s5 35 36 35 36-6 36-35-5-33-36-33ZM508 109V3h51c24 0 38 13 38 35 0 12-5 21-14 28l24 43h-25l-26-36h-27v36Zm21-54h29c12 0 20-6 20-16s-8-16-20-16h-29Z"/>
+  <path fill="#e05b2e" d="M419 44h23v23h-23z"/>
+</svg>

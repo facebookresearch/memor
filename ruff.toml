@@ -1,0 +1,16 @@
+line-length = 100
+target-version = "py310"
+
+[lint]
+select = [
+    "E",
+    "F",
+    "UP",
+    "B",
+    "SIM",
+    "I",
+]
+ignore = ["SIM117"]
+
+[lint.isort]
+known-first-party = ["memor"]
