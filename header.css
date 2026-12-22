@@ -1,0 +1,143 @@
+/* Keep the launch resources together. The chapter drawer still carries all
+   links when the header is compact. */
+.bar .navrow .resources .project-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.bar .navrow .resources {
+  gap: clamp(14px, 1.4vw, 26px);
+}
+@media (max-width: 1359px) {
+  .bar .navrow .search-open span {
+    display: none;
+  }
+  .bar .navrow .quick {
+    gap: 16px;
+  }
+  .bar .navrow {
+    gap: 16px;
+  }
+  .bar .navrow .resources {
+    gap: 15px;
+  }
+}
+@media (min-width: 1121px) and (max-width: 1210px) {
+  .bar .navrow .contents-toggle span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+}
+@media (max-width: 970px) {
+  .bar .navrow .quick a:not([href$="#memeor"]) {
+    display: none !important;
+  }
+}
+@media (max-width: 700px) {
+  .bar .navrow {
+    gap: 10px;
+    width: calc(100% - 28px);
+  }
+  .bar .navrow .resources {
+    gap: 14px;
+  }
+  .bar .navrow .quick {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .bar .navrow .solid svg,
+  .bar .navrow .long-read {
+    display: none;
+  }
+  .bar .navrow .short-read {
+    display: inline;
+  }
+  .bar .navrow .resources .solid {
+    padding: 0 14px;
+  }
+  .bar .navrow .contents-toggle {
+    width: 32px;
+    flex: none;
+  }
+  .bar .navrow .resources .search-open {
+    width: 30px;
+    justify-content: center;
+  }
+}
+@media (max-width: 525px) {
+  .bar .navrow .resources > .supplement-link {
+    display: none;
+  }
+  .bar .navrow {
+    width: calc(100% - 24px);
+    gap: 8px;
+  }
+  .bar .navrow .resources {
+    gap: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .bar .navrow .resources .search-open {
+    display: none;
+  }
+  .bar .navrow .resources {
+    gap: 10px;
+  }
+  .bar .navrow .resources .solid {
+    padding-inline: 11px;
+  }
+  .bar .navrow {
+    width: calc(100% - 16px);
+    gap: 5px;
+  }
+  .bar .navrow .home {
+    min-width: 24px;
+    width: 24px;
+  }
+  .bar .navrow .home img {
+    width: 24px;
+  }
+}
+/* Four advisors per line where space permits; two on narrow screens.
+   Each name is still a separate, ordered and focusable profile link. */
+.byline {
+  container: byline / inline-size;
+}
+#people .advisor-rows {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  column-gap: 0.9em;
+  row-gap: 0.5em;
+  align-items: baseline;
+  justify-items: start;
+}
+@container byline (min-width:550px) {
+  #people .advisor-rows {
+    grid-template-columns: repeat(4, max-content);
+  }
+}
+@container byline (max-width:300px) {
+  #people .advisor-rows {
+    column-gap: 6px;
+  }
+}
+@container byline (max-width:274px) {
+  #people .advisor-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #people .advisor-rows a {
+    white-space: normal;
+  }
+}
+
+#people .author-pair {
+  display: inline-flex;
+  gap: 0.92em;
+  align-items: baseline;
+  flex-wrap: wrap;
+}

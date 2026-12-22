@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M. Limitations | Memor supplementary material</title>
+<link rel="stylesheet" href="assets/supplement.css">
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../images/icon.svg"><meta name="theme-color" content="#f6f5ee">
+<link rel="stylesheet" href="../reader.css">
+<link rel="stylesheet" href="../typography.css">
+<link rel="stylesheet" href="assets/extension.css">
+<script>if (window.frameElement?.hasAttribute('data-memor-chapter')) document.documentElement.classList.add('embedded');</script>
+<link rel="icon" href="../images/memor.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../images/memor-touch.png">
+<link rel="stylesheet" href="../header.css">
+</head>
+<body class="section-page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+    <div class="wrap navrow">
+      <a class="home" href="../index.html#overview" aria-label="Memor home"><img src="../images/icon.svg" width="28" height="28" alt=""></a>
+      <button class="contents-toggle" aria-controls="guide" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h16"/></svg><span>Contents</span></button>
+      <div class="quick"><a href="../index.html#memory">Explore in 3D</a><a href="../index.html#method">Method</a><a href="../index.html#films">Tasks</a><a href="../index.html#scaling">Results &amp; scaling</a><a href="../index.html#quest">Demo</a><a href="../index.html#memeor">Memeor</a></div>
+      <div class="resources">
+        <button class="search-open" aria-label="Search the supplement" aria-controls="guide"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
+        <a class="supplement-link" href="index.html">Supplement</a>
+        <a class="project-link" href="https://github.com/facebookresearch/memor" target="_blank" rel="noopener">Code</a>
+        <a class="project-link" href="https://huggingface.co/facebook/memor" target="_blank" rel="noopener">Weights</a>
+        <a class="solid" href="../assets/memor_paper.pdf" target="_blank" rel="noopener"><span class="long-read">Read paper</span><span class="short-read">Paper</span> <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </div>
+    <div class="pace" aria-hidden="true"></div>
+  </header>
+  <button tabindex="-1" class="curtain" aria-label="Close contents" hidden></button>
+<div class="layout">
+<header class="crumb"><a href="index.html">Supplement</a><span>Chapter M</span></header>
+<aside id="guide" class="toc" aria-label="Research chapters">
+  <div class="guide-head"><label class="supp-search lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" autocomplete="off" placeholder="Search Memor" aria-label="Search the supplement" aria-expanded="false"><kbd>/</kbd></label></div>
+  <div class="guide-scroll"><div class="guide-list"><p class="mono"><a href="index.html">Research chapters</a></p>
+<ol id="chapters">
+<li><a href="pretraining-recipe.html"><span class="secnum">A.</span> Pretraining recipe</a></li>
+<li><a href="data-overview.html"><span class="secnum">B.</span> Data overview</a></li>
+<li><a href="modeling-ablations.html"><span class="secnum">C.</span> Modeling ablations</a></li>
+<li><a href="architecture-comparisons.html"><span class="secnum">D.</span> Architecture comparisons</a></li>
+<li><a href="scaling-studies.html"><span class="secnum">E.</span> Scaling studies</a></li>
+<li><a href="benchmark-breakdowns.html"><span class="secnum">F.</span> Benchmark breakdowns</a></li>
+<li><a href="online-memory.html"><span class="secnum">G.</span> Online memory</a></li>
+<li><a href="learned-world-frame.html"><span class="secnum">H.</span> Learned world frame</a></li>
+<li><a href="tracking.html"><span class="secnum">I.</span> 4D tracking</a></li>
+<li><a href="language-grounding.html"><span class="secnum">J.</span> 3D language grounding</a></li>
+<li><a href="robot-navigation.html"><span class="secnum">K.</span> Robot navigation</a></li>
+<li><a href="view-synthesis.html"><span class="secnum">L.</span> View synthesis</a></li>
+<li><a href="limitations.html" class="current" aria-current="page"><span class="secnum">M.</span> Limitations</a><ol><li><a href="#lm-memory">Memory growth and long sequences</a></li><li><a href="#lm-grounding">3D language grounding</a></li><li><a href="#lm-navigation">Robot navigation</a></li><li><a href="#lm-view-synthesis">View synthesis</a></li><li><a href="#lm-data">Training data</a></li><li><a href="#lm-failures">Failure cases</a></li></ol></li>
+<li><a href="extended-related-work.html"><span class="secnum">N.</span> Extended related work</a></li>
+<li><a href="smerf.html">SMERF home navigation</a></li>
+</ol>
+  </div></div>
+</aside>
+<main id="content" tabindex="-1">
+<section id="limitations" data-section-title="Limitations">
+<h2><span class="secnum">M.</span> Limitations</h2>
+<p>
+Memor shows that one memory, pretrained only for pose and geometry, serves reconstruction, three downstream tasks, and view synthesis through decoders trained on top of it.
+Whether it serves every spatial intelligence capability remains open (Sec. 6 of the paper): we do not test, for example, manipulation, forecasting how a scene will change, or open-ended reasoning, for which a vision-language model could build on the memory.
+This section describes the limitations of the tested settings and, for each task, cases where Memor fails.
+</p>
+
+<h3 id="lm-memory">Memory growth and long sequences</h3>
+<p>
+Memor's memory grows linearly with the stream: it keeps every memory token, at 1/16 of the storage that the keys and values of all its global layers would take (<a href="online-memory.html#rc-capacity">Online memory, Memory growth</a>).
+Streamed in chunks of 32 views, Memor is more accurate than the feed-forward streaming models on six of the seven SLAM datasets within its token budget, but most Oxford Spires and all VBR sequences exceed the budget, and the SLAM systems AMB3R-SLAM and VidMap remain more accurate on most datasets (<a href="online-memory.html#tab-g2">Table G2</a>).
+Bounding the memory, for example by evicting rarely read tokens, is left to future work, and offline reconstruction is evaluated on up to 2,048 views (<a href="benchmark-breakdowns.html#bb-long-context">Benchmark breakdowns, Long-context Benchmark</a>).
+</p>
+
+<h3 id="lm-grounding">3D language grounding</h3>
+<p>
+Memor grounds language from images alone, in its own reconstruction, but its boxes do not always fit the object tightly.
+Without the annotator's camera, Memor 3D reaches 38.0% accuracy at IoU 0.5 on ScanRefer, against 56.4% for UniVLG with its published mesh-based readout (Table 7 of the paper).
+With Memor's voxel readout and scoring, however, UniVLG reaches 38.8% on the ground-truth point cloud and 39.0% on predicted points (<a href="language-grounding.html#tab-j4">Table J4</a>).
+</p>
+
+<h3 id="lm-navigation">Robot navigation</h3>
+<p>
+Off-road, Memor's paths are scored open loop on a costmap rather than driven.
+On PointBench, Memor executes its paths in closed loop with an MPPI tracker, while the baseline numbers are as reported by their authors.
+Memor's navigation decoder is trained without reinforcement learning, and the RL-trained ABot-N1 remains more successful on PointBench.
+Its successful paths are also less direct: indoors, its SPL trails its success rate by 6.7 points, more than for any baseline, partly because it backtracks out of rooms that lie toward the goal but are walled off from it (<a href="robot-navigation.html#nav-pointbench">Robot navigation, Results on PointBench</a>).
+Memor takes the true metric scale of its paths from odometry (<a href="robot-navigation.html#nav-metric">Robot navigation, Metric goals and paths</a>).
+</p>
+
+<h3 id="lm-view-synthesis">View synthesis</h3>
+<p>
+Where the input views do not show the target, the flow decoder generates detail that need not match the scene.
+This detail makes its renders sharp and gives it the best DreamSim and FID, but costs 2.6&ndash;2.7&nbsp;dB of PSNR against the regression decoder (<a href="view-synthesis.html#vs-results">View synthesis, Results</a>; <a href="view-synthesis.html#fig-l2">Figure L2</a>).
+</p>
+
+<h3 id="lm-data">Training data</h3>
+<p>
+The pretraining and task training data are described only in aggregate (<a href="data-overview.html">Data overview</a>), which limits reproduction.
+</p>
+
+<h3 id="lm-failures">Failure cases</h3>
+<h4 id="lm-fail-reconstruction">Reconstruction</h4>
+<p>
+Streamed, Memor drifts most on the long drives of KITTI, with 67.0&nbsp;m ATE against 28.5&nbsp;m for LingBot-Map and 17.8&nbsp;m for HorizonStream (<a href="online-memory.html#tab-g2">Table G2</a>).
+</p>
+<h4 id="lm-fail-tracking">4D tracking</h4>
+<p>
+Memor struggles with fast articulated motion, as in the basketball sequences of Panoptic Studio, and with long occlusions.
+On Dynamic Replica, some of the error comes from reconstructing the distant background in the first frame.
+Even when Memor correctly predicts that a point is static, an error in its initial depth shifts the entire track.
+</p>
+<h4 id="lm-fail-grounding">3D language grounding</h4>
+<p>
+Memor can confuse left and right when the viewing camera is far from the input views.
+From above, for example, it distinguishes the left and right monitors in the workspace of <a href="language-grounding.html#fig-j2">Figure J2</a> but not in that of <a href="language-grounding.html#fig-j1">Figure J1</a>.
+</p>
+<h4 id="lm-fail-navigation">Robot navigation</h4>
+<p>
+On PointBench, Memor's runs fail by timing out after a detour, indoors in a bathroom or on a balcony, or by scored collisions outdoors, near scooters and pedestrians and where runs cut across parts of zebra crossings that the released maps mark as obstacles.
+</p>
+</section>
+<nav class="pager" aria-label="Sections"><a class="prev" href="view-synthesis.html"><span>Previous</span>L. View synthesis</a><a class="next" href="extended-related-work.html"><span>Next</span>N. Extended related work</a></nav>
+<footer class="reader-footer"><a href="../index.html"><img src="../images/memor.svg" width="102" height="19" alt="Memor home"></a><span>Copyright © 2026 Meta Platforms, Inc. and Carnegie Mellon University</span></footer>
+</main>
+</div>
+<script defer src="assets/supplement.js"></script>
+  <script defer src="assets/search.js" data-base=""></script>
+<script defer src="assets/reader.js"></script>
+</body>
+</html>

@@ -1,0 +1,654 @@
+@font-face {
+  font-family: Inter;
+  src: url("fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* One typeface and three fixed sizes. Inter's weight, not another scale,
+   distinguishes headings, captions, chapter numbers and controls. The
+   wordmark is artwork. Keep mathematical notation and plotted coordinates. */
+:root {
+  --type-title: 32px;
+  --type-weight: 475;
+  --type-text: 17px;
+  --type-label: 14px;
+  --type-ui: Inter, Arial, sans-serif;
+  --type-display: var(--type-ui);
+  --type-prose: var(--type-ui);
+  --type-mono: var(--type-ui);
+  --title-size: var(--type-title);
+  --prose-size: var(--type-text);
+  --label-size: var(--type-label);
+  --read: var(--type-ui);
+  --mono: var(--type-ui);
+  --font: var(--type-ui);
+  --display: var(--type-ui);
+  --display-face: var(--type-ui);
+  --number-face: var(--type-ui);
+  --control-face: var(--type-ui);
+  --read-face: var(--type-ui);
+  --heading: var(--type-title);
+  --body-size: var(--type-text);
+  --label: var(--type-label);
+}
+/* Set type independently of the layout rules in the contributed viewers.
+   Inherit through inline spans and links, rather than styling fragments. */
+@layer programme {
+  html,
+  body {
+    font: var(--type-weight) var(--type-text)/1.55 var(--type-ui) !important;
+  }
+  body
+    :where(*):not(
+      :where(svg *, math, math *, .katex, .katex *, .MathJax, .MathJax *)
+    ) {
+    font-family: var(--type-ui) !important;
+    font-size: inherit !important;
+  }
+  body
+    :is(
+      h1,
+      #title em,
+      #memory-title,
+      #method-title,
+      #meme-head,
+      #research-title,
+      #score-title,
+      #people-heading,
+      #cite-heading,
+      .intro h2,
+      .story h3,
+      .finale h2,
+      .beyond section h2,
+      #content > section[data-section-title] > h2:first-child,
+      #ma-title,
+      #online-memory-title,
+      .reader-chapter-title
+    ) {
+    font: var(--type-weight) var(--type-title)/1.13 var(--type-ui) !important;
+    letter-spacing: -0.04em !important;
+    text-wrap: balance;
+  }
+  body
+    :is(
+      .reel h3,
+      .paper-credits h3,
+      .research-group h3,
+      .extras h3,
+      .research-group strong,
+      #content h3,
+      #content h4,
+      #nav-demo h2,
+      #references > h2,
+      .home-page .list-title,
+      .fineprint h3,
+      .formal-standalone h3,
+      #credit-formal h3,
+      #table-one summary,
+      .sectionTitle h2,
+      #screen-title,
+      #results h3,
+      .metric b,
+      .metric .value,
+      .study output
+    ) {
+    font: var(--type-weight) var(--type-text)/1.35 var(--type-ui) !important;
+    letter-spacing: -0.02em !important;
+  }
+  body
+    :is(
+      .bodycopy,
+      #explain:not(div),
+      .chapter-desc,
+      .formal-standalone p,
+      #credit-formal p:not(.credit-source),
+      .beyond p:not(.eyebrow, .refs),
+      #content > section[data-section-title] > p,
+      #content .ma-intro,
+      #content > section > ul > li,
+      .home-page > p:not(.map-intro),
+      #story,
+      #subtitle,
+      .study-label ~ .lead,
+      main > p.lead,
+      .sectionTitle p,
+      .notesGrid p,
+      #notes p,
+      .scores p:not(.footnote),
+      .fineprint p,
+      .explain,
+      main details p:not(.footnote)
+    ) {
+    font: var(--type-weight) var(--type-text)/1.55 var(--type-ui) !important;
+    letter-spacing: -0.015em !important;
+  }
+  body
+    :is(
+      nav,
+      button,
+      input,
+      select,
+      label,
+      summary,
+      th,
+      td,
+      small,
+      figcaption,
+      .navrow,
+      .people,
+      .affiliations,
+      .roles-line,
+      .byline,
+      .credit-links,
+      .credit-source,
+      .credit-mark,
+      .mono,
+      .guide-list,
+      .guide-scroll,
+      .lookup,
+      .lookup kbd,
+      .result,
+      .workbench,
+      .airport-bar,
+      .tools,
+      .viewfinder,
+      .source,
+      .footrow,
+      .inline-controls,
+      .video-tools,
+      .open-credit,
+      .hd-task,
+      .failed-clip,
+      .input-film,
+      .watch,
+      .runtime,
+      .timecode,
+      .control,
+      .clip-note,
+      .cut-context,
+      .cut-title,
+      .cut-time,
+      .task-demo,
+      .chapter-letter,
+      .eyebrow,
+      .study-label,
+      .section-mark,
+      .study-number,
+      .back-row,
+      .notes-nav,
+      .return,
+      .refs,
+      .ref-no,
+      .reel p,
+      .notice,
+      .reader-footer,
+      .more-paper,
+      .paper-credits a,
+      .sample-link span,
+      .bench-note,
+      .parody-label,
+      .toc,
+      .toc-title,
+      .toc .secnum,
+      .reader-index,
+      .supp-search-results,
+      header.crumb,
+      .ma-section-nav,
+      .booktabs,
+      .quick-overview,
+      .bib,
+      .bibliography,
+      .home-page .map-intro,
+      .scores .footnote,
+      .pick p,
+      .cameras p,
+      #gesture,
+      #fineprint,
+      #beatnote,
+      .meta,
+      .film-head,
+      .kicker,
+      .route-bar,
+      .viewer-controls,
+      .scene,
+      .panel-label,
+      .study-return,
+      .study-number,
+      .screen-titlebar,
+      .figure-label,
+      .input-index,
+      .quality-control,
+      .subtitle-note,
+      .status,
+      .stat-label,
+      .meta-note,
+      .film-context,
+      .viewer,
+      .hud,
+      .stage,
+      .legend,
+      .map,
+      .toolbar,
+      .strip,
+      .playback,
+      .help,
+      .actions,
+      pre,
+      code,
+      kbd,
+      .lab-head .study-label,
+      .screening .advisory
+    ) {
+    font-size: var(--type-label) !important;
+  }
+  body
+    :is(
+      .navrow a,
+      .navrow button,
+      .film-bar a,
+      .film-bar button,
+      .study-return a,
+      .notes-nav a,
+      .back-row a,
+      .guide-list .lead,
+      .guide-list .sub,
+      .rail-more summary,
+      .rail-more a,
+      .toc a,
+      .toc button,
+      .credit-links button,
+      .garden-tabs button,
+      #meme-play,
+      .credit-switch button,
+      .directory a,
+      .task-demo,
+      .variants button,
+      .layers button,
+      .matrix-controls button,
+      .demo-bar button,
+      .scenes button,
+      #chapters button[data-mode],
+      #scenes button,
+      .mode,
+      .more,
+      .more-paper,
+      .open-credit,
+      .footrow a,
+      .footrow button,
+      .inline-controls a,
+      .inline-controls button
+    ) {
+    font: var(--type-weight) var(--type-label)/1.4 var(--type-ui) !important;
+    letter-spacing: -0.016em !important;
+  }
+  body :is(.guide-list a[aria-current], .toc a.current, .toc a.active) {
+    font-weight: 650 !important;
+  }
+  body :is(.lookup input, .supp-search input, #meme-picker) {
+    font: var(--type-weight) var(--type-text)/1.5 var(--type-ui) !important;
+    letter-spacing: -0.015em;
+  }
+  body
+    :is(
+      .diagram figcaption,
+      .beyond figcaption,
+      .study figcaption,
+      .reel p,
+      .stage figcaption small,
+      .clip-note,
+      .cut-context,
+      #content figure figcaption,
+      .home-page .map-intro,
+      .notice,
+      .reader-footer,
+      .scores .footnote,
+      .pick p,
+      #gesture,
+      #fineprint,
+      #beatnote,
+      .bench-note,
+      #table-one > p
+    ) {
+    font: var(--type-weight) var(--type-label)/1.5 var(--type-ui) !important;
+    letter-spacing: -0.01em !important;
+  }
+  body
+    :is(
+      .eyebrow,
+      .study-label,
+      header.crumb,
+      .section-mark,
+      .study-number,
+      #table-one summary .mono
+    ) {
+    font: var(--type-weight) var(--type-label)/1.35 var(--type-ui) !important;
+    letter-spacing: 0.045em !important;
+  }
+  body
+    :is(
+      .toc .secnum,
+      .guide-list .sub b,
+      .chapter-letter,
+      .runtime,
+      .cut-time
+    ) {
+    font: var(--type-weight) var(--type-label)/1.35 var(--type-ui) !important;
+    letter-spacing: 0;
+  }
+  body
+    :is(
+      .runtime,
+      .timecode,
+      .metric,
+      .control,
+      table,
+      .cut-time,
+      .route-readout
+    ) {
+    font-variant-numeric: tabular-nums;
+  }
+  body .stage figcaption {
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.016em;
+  }
+  body .stage figcaption small {
+    font-weight: 400;
+  }
+  body .byline sup {
+    display: inline-block;
+    transform: scale(0.75);
+    transform-origin: top left;
+    margin-right: -0.25em;
+    vertical-align: top;
+    line-height: 1.3;
+  }
+  body .byline .credit-mark {
+    line-height: 1;
+    vertical-align: top;
+  }
+  :where(body *):not(svg *)::before,
+  :where(body *):not(svg *)::after {
+    font-family: var(--type-ui) !important;
+  }
+  :is(.rail-more summary, #table-one summary b, .toc-title)::after {
+    font-size: var(--type-text) !important;
+  }
+}
+/* Fixed-size type needs wrapping, not compression, on narrow viewports. */
+@media (max-width: 760px) {
+  body #modes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+  body #modes .mode {
+    flex: 1 0 auto;
+    padding-inline: 9px;
+  }
+  body .navrow .resources {
+    gap: 8px;
+  }
+  body .navrow .resources .solid {
+    padding-inline: 12px;
+  }
+  body #title,
+  body .story h3,
+  body #research-title {
+    overflow-wrap: anywhere;
+  }
+  body .story h3 {
+    hyphens: manual;
+  }
+  body .study-label {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
+@media (max-width: 395px) {
+  body .navrow {
+    gap: 5px;
+    width: calc(100% - 14px);
+  }
+  body .navrow .resources {
+    gap: 5px;
+  }
+  body .navrow .resources .solid {
+    padding-inline: 10px;
+  }
+  body .navrow .quick {
+    gap: 5px;
+  }
+}
+@media (max-width: 370px) {
+  body .navrow .resources > a[href="#supplement"] {
+    display: none;
+  }
+}
+
+@layer programme {
+  body
+    :is(
+      #results .bench tbody th a,
+      #results .bench td:nth-child(3),
+      #results .bench td:last-child,
+      #results-title + p
+    ) {
+    font-size: var(--type-text) !important;
+  }
+  body :is(#results .bench th a span, #results .bench td span) {
+    font-size: var(--type-label) !important;
+  }
+  body
+    :is(
+      .guide-scroll a,
+      .guide-scroll summary,
+      .guide-scroll button,
+      .screen .original-film,
+      .beyond .notes-nav a,
+      .inline-controls a,
+      .clip-note a,
+      #table-one .ref-no
+    ) {
+    font-size: var(--type-label) !important;
+  }
+  body :is(.lookup input, .supp-search input) {
+    font-size: var(--type-text) !important;
+  }
+}
+/* Tight study controls: keep labels readable and fit by moving controls. */
+@layer programme {
+  body
+    :is(
+      .track,
+      .track output,
+      .speed,
+      .backlinks,
+      .camline,
+      .pick,
+      .cameras,
+      .scores .scope,
+      .actions,
+      .smallcap,
+      .stage figcaption,
+      .credits summary,
+      .scenes span,
+      .study-return,
+      .gallery .scene
+    ) {
+    font-size: var(--type-label) !important;
+  }
+  body .study-label {
+    letter-spacing: 0.032em !important;
+  }
+  body .track b {
+    font-weight: 530;
+    letter-spacing: -0.02em;
+  }
+}
+body #modes .mode {
+  justify-content: center;
+}
+body .axes .track {
+  height: 29px;
+  grid-template-columns: 86px minmax(0, 1fr) 63px;
+  gap: 8px;
+  white-space: nowrap;
+}
+body .axes #scrub {
+  left: 87px;
+  width: calc(100% - 152px);
+}
+body .axes {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  body .axes .track {
+    grid-template-columns: 74px minmax(0, 1fr) 55px;
+    gap: 6px;
+  }
+  body .axes #scrub {
+    left: 74px;
+    width: calc(100% - 129px);
+  }
+  body .player {
+    gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+  }
+  body #modes {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  body #modes .mode {
+    grid-column: span 2;
+    padding-inline: 4px;
+    min-height: 44px;
+  }
+  body #modes .mode:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  body .backlinks {
+    gap: 6px;
+  }
+  body .backlinks > a:last-child {
+    min-width: 0;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 360px) {
+  body .backlinks > a:last-child svg {
+    display: none;
+  }
+  body .backlinks .study-return {
+    gap: 4px;
+  }
+  body .backlinks .study-home svg.study-logo {
+    width: 54px;
+  }
+  body .backlinks > a:last-child {
+    white-space: normal;
+    text-align: right;
+  }
+  body .axes .track {
+    grid-template-columns: 70px minmax(0, 1fr) 48px;
+    gap: 4px;
+  }
+  body .axes #scrub {
+    left: 70px;
+    width: calc(100% - 118px);
+  }
+  body .axes .track output {
+    letter-spacing: -0.055em;
+  }
+}
+/* Site weight */
+/* The hierarchy comes from size, spacing, and the active color. Preserve only
+   semantic emphasis inside the manuscript (best results, definitions, math). */
+@layer programme {
+  html
+    body
+    :is(
+      #title,
+      #guide,
+      main,
+      header,
+      footer,
+      dialog,
+      .guide-scroll,
+      .navrow,
+      .film-bar,
+      .screen,
+      [role="dialog"],
+      #results .bench,
+      .study-return,
+      .demo-bar
+    ),
+  html
+    body
+    :is(
+      #title,
+      #guide,
+      main,
+      header,
+      footer,
+      dialog,
+      .guide-scroll,
+      .navrow,
+      .film-bar,
+      .screen,
+      [role="dialog"],
+      #results .bench,
+      .study-return,
+      .demo-bar
+    )
+    :not(
+      :where(
+        math,
+        math *,
+        svg *,
+        #content strong,
+        #content b,
+        #content em,
+        #content .best,
+        #content .second,
+        #content .highlight,
+        #people-dialog p strong
+      )
+    ) {
+    font-weight: var(--type-weight) !important;
+  }
+  body
+    :is(
+      .cut-title,
+      .cut-context,
+      .parody-label,
+      .quality-control,
+      .subhead,
+      .input-index,
+      .film-cuts > p,
+      .chapter-actions a
+    ) {
+    font-size: var(--type-label) !important;
+  }
+}
+#results .bench tbody td:nth-child(3) {
+  color: #fff;
+}
+.cut-context {
+  color: var(--shade);
+}
+@media (max-width: 380px) {
+  #results .bench tbody tr {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #results .bench td span {
+    white-space: normal;
+  }
+  .study .control {
+    column-gap: 6px;
+  }
+}

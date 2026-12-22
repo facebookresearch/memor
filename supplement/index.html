@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplement contents | Memor</title>
+<link rel="stylesheet" href="assets/supplement.css">
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../images/icon.svg"><meta name="theme-color" content="#f6f5ee">
+<link rel="stylesheet" href="../reader.css">
+<link rel="stylesheet" href="../typography.css">
+<link rel="stylesheet" href="assets/extension.css">
+<script>if (window.frameElement?.hasAttribute('data-memor-chapter')) document.documentElement.classList.add('embedded');</script>
+<link rel="icon" href="../images/memor.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../images/memor-touch.png">
+<link rel="stylesheet" href="../header.css">
+</head>
+<body class="index-page">
+<header class="bar">
+    <div class="wrap navrow">
+      <a class="home" href="../index.html#overview" aria-label="Memor home"><img src="../images/icon.svg" width="28" height="28" alt=""></a>
+      <button class="contents-toggle" aria-controls="guide" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h16"/></svg><span>Contents</span></button>
+      <div class="quick"><a href="../index.html#memory">Explore in 3D</a><a href="../index.html#method">Method</a><a href="../index.html#films">Tasks</a><a href="../index.html#scaling">Results &amp; scaling</a><a href="../index.html#quest">Demo</a><a href="../index.html#memeor">Memeor</a></div>
+      <div class="resources">
+        <button class="search-open" aria-label="Search the supplement" aria-controls="guide"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
+        <a class="supplement-link" href="index.html">Supplement</a>
+        <a class="project-link" href="https://github.com/facebookresearch/memor" target="_blank" rel="noopener">Code</a>
+        <a class="project-link" href="https://huggingface.co/facebook/memor" target="_blank" rel="noopener">Weights</a>
+        <a class="solid" href="../assets/memor_paper.pdf" target="_blank" rel="noopener"><span class="long-read">Read paper</span><span class="short-read">Paper</span> <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </div>
+    <div class="pace" aria-hidden="true"></div>
+  </header>
+  <button tabindex="-1" class="curtain" aria-label="Close contents" hidden></button>
+<aside id="guide" class="toc" aria-label="Research chapters">
+  <div class="guide-head"><label class="supp-search lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" autocomplete="off" placeholder="Search Memor" aria-label="Search the supplement" aria-expanded="false"><kbd>/</kbd></label></div>
+  <div class="guide-scroll"><div class="guide-list"><p class="mono"><a href="index.html">Research chapters</a></p>
+<ol id="chapters">
+<li><a href="pretraining-recipe.html"><span class="secnum">A.</span> Pretraining recipe</a></li>
+<li><a href="data-overview.html"><span class="secnum">B.</span> Data overview</a></li>
+<li><a href="modeling-ablations.html"><span class="secnum">C.</span> Modeling ablations</a></li>
+<li><a href="architecture-comparisons.html"><span class="secnum">D.</span> Architecture comparisons</a></li>
+<li><a href="scaling-studies.html"><span class="secnum">E.</span> Scaling studies</a></li>
+<li><a href="benchmark-breakdowns.html"><span class="secnum">F.</span> Benchmark breakdowns</a></li>
+<li><a href="online-memory.html"><span class="secnum">G.</span> Online memory</a></li>
+<li><a href="learned-world-frame.html"><span class="secnum">H.</span> Learned world frame</a></li>
+<li><a href="tracking.html"><span class="secnum">I.</span> 4D tracking</a></li>
+<li><a href="language-grounding.html"><span class="secnum">J.</span> 3D language grounding</a></li>
+<li><a href="robot-navigation.html"><span class="secnum">K.</span> Robot navigation</a></li>
+<li><a href="view-synthesis.html"><span class="secnum">L.</span> View synthesis</a></li>
+<li><a href="limitations.html"><span class="secnum">M.</span> Limitations</a></li>
+<li><a href="extended-related-work.html"><span class="secnum">N.</span> Extended related work</a></li>
+<li><a href="smerf.html">SMERF home navigation</a></li>
+</ol>
+  </div></div>
+</aside>
+<main class="home-page" id="content" tabindex="-1"><div class="section-mark">Research index</div>
+
+<h1>Supplement contents</h1>
+
+<nav aria-label="Supplement contents">
+<p><a href="smerf.html">SMERF home navigation</a> · <a href="#paper-map">Paper to supplement mapping</a></p>
+<table class="quick-overview subsection-table">
+<thead><tr><th scope="col">Page</th><th scope="col">Subsections</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="pretraining-recipe.html"><span class="secnum">A.</span> Pretraining recipe</a></th><td><ul class="subsections"><li><a href="pretraining-recipe.html#pr-stages">Stages</a></li><li><a href="pretraining-recipe.html#pr-loss">Loss</a></li><li><a href="pretraining-recipe.html#pr-view-sampling">View sampling</a></li><li><a href="pretraining-recipe.html#pr-camera-models">Images and cameras</a></li><li><a href="pretraining-recipe.html#pr-optimization">Optimization</a></li><li><a href="pretraining-recipe.html#pr-implementation">Training at scale</a></li><li><a href="pretraining-recipe.html#pr-head">Linear and DPT heads</a></li><li><a href="pretraining-recipe.html#pr-tdx">TDX benchmarking after each stage</a></li></ul></td></tr>
+<tr><th scope="row"><a href="data-overview.html"><span class="secnum">B.</span> Data overview</a></th><td><ul class="subsections"><li><a href="data-overview.html#do-composition">Composition</a></li><li><a href="data-overview.html#do-single-views">Single images and panoramas</a></li><li><a href="data-overview.html#do-sequences">Training sequences</a></li></ul></td></tr>
+<tr><th scope="row"><a href="modeling-ablations.html"><span class="secnum">C.</span> Modeling ablations</a></th><td><ul class="subsections"><li><a href="modeling-ablations.html#ma-setup">Setup</a></li><li><a href="modeling-ablations.html#ma-scale-decoding">Scale separation</a></li><li><a href="modeling-ablations.html#ma-pose">Pose formulation</a></li><li><a href="modeling-ablations.html#ma-grid">Pose queries</a></li><li><a href="modeling-ablations.html#ma-sparse">Sparse supervision</a></li><li><a href="modeling-ablations.html#ma-dpt">DPT fitting</a></li><li><a href="modeling-ablations.html#ma-shared-vct">Shared decoder KV</a></li><li><a href="modeling-ablations.html#ma-readout">Readout forcing</a></li><li><a href="modeling-ablations.html#ma-resolution">Memory resolution</a></li><li><a href="modeling-ablations.html#ma-gating">Gated attention</a></li><li><a href="modeling-ablations.html#ma-sparse-attention">Sparse attention</a></li><li><a href="modeling-ablations.html#ma-view-sampling">View sampling</a></li></ul></td></tr>
+<tr><th scope="row"><a href="architecture-comparisons.html"><span class="secnum">D.</span> Architecture comparisons</a></th><td><ul class="subsections"><li><a href="architecture-comparisons.html#ac-recipe">Shared recipe</a></li><li><a href="architecture-comparisons.html#ac-arms">Models</a></li><li><a href="architecture-comparisons.html#ac-results">Results</a></li></ul></td></tr>
+<tr><th scope="row"><a href="scaling-studies.html"><span class="secnum">E.</span> Scaling studies</a></th><td><ul class="subsections"><li><a href="scaling-studies.html#sc-transfer">Transfer scaling</a></li><li><a href="scaling-studies.html#sc-view-synthesis">Transfer scaling of view synthesis</a></li><li><a href="scaling-studies.html#sc-equal-compute">Transfer at equal pretraining compute</a></li><li><a href="scaling-studies.html#sc-model">Model size and images seen</a></li><li><a href="scaling-studies.html#sc-context">Training context</a></li><li><a href="scaling-studies.html#sc-dino">DINO initialization</a></li></ul></td></tr>
+<tr><th scope="row"><a href="benchmark-breakdowns.html"><span class="secnum">F.</span> Benchmark breakdowns</a></th><td><ul class="subsections"><li><a href="benchmark-breakdowns.html#bb-tdx">TDX</a></li><li><a href="benchmark-breakdowns.html#bb-long-context">Long-context Benchmark</a></li><li><a href="benchmark-breakdowns.html#bb-failures">Scoring failures</a></li><li><a href="benchmark-breakdowns.html#bb-tdx-results">TDX results</a></li><li><a href="benchmark-breakdowns.html#bb-long-context-results">Long-context results</a></li><li><a href="benchmark-breakdowns.html#bb-view-order">View order</a></li></ul></td></tr>
+<tr><th scope="row"><a href="online-memory.html"><span class="secnum">G.</span> Online memory</a></th><td><ul class="subsections"><li><a href="online-memory.html#om-results">Online results on TDX</a></li><li><a href="online-memory.html#om-slam">SLAM</a></li><li><a href="online-memory.html#rs-accuracy-title">Rolling causal memory</a></li><li><a href="online-memory.html#rs-storage-title">Storage</a></li><li><a href="online-memory.html#rs-cache-title">Cached sparse inference</a></li><li><a href="online-memory.html#rs-training-title">Training cost</a></li><li><a href="online-memory.html#rs-revision-title">Revising past predictions</a></li><li><a href="online-memory.html#rs-capacity-title">Memory growth</a></li></ul></td></tr>
+<tr><th scope="row"><a href="learned-world-frame.html"><span class="secnum">H.</span> Learned world frame</a></th><td><ul class="subsections"><li><a href="learned-world-frame.html#wf-statistics">Origin and orientation</a></li><li><a href="learned-world-frame.html#wf-examples">Examples</a></li></ul></td></tr>
+<tr><th scope="row"><a href="tracking.html"><span class="secnum">I.</span> 4D tracking</a></th><td><ul class="subsections"><li><a href="tracking.html#tr-decoder">Decoder</a></li><li><a href="tracking.html#tr-training">Training</a></li><li><a href="tracking.html#tr-protocol">Evaluation protocol</a></li><li><a href="tracking.html#tr-results">Results</a></li><li><a href="tracking.html#tr-online">Online readout</a></li></ul></td></tr>
+<tr><th scope="row"><a href="language-grounding.html"><span class="secnum">J.</span> 3D language grounding</a></th><td><ul class="subsections"><li><a href="language-grounding.html#lg-decoder">Decoder</a></li><li><a href="language-grounding.html#lg-training">Training</a></li><li><a href="language-grounding.html#lg-protocols">Evaluation protocols</a></li><li><a href="language-grounding.html#lg-ovss">Open-vocabulary segmentation</a></li><li><a href="language-grounding.html#lg-scanrefer">ScanRefer</a></li><li><a href="language-grounding.html#lg-reruns">Baselines on equal terms</a></li><li><a href="language-grounding.html#lg-viewpoints">Flexibility of viewing cameras</a></li></ul></td></tr>
+<tr><th scope="row"><a href="robot-navigation.html"><span class="secnum">K.</span> Robot navigation</a></th><td><ul class="subsections"><li><a href="robot-navigation.html#nav-decoder">Decoder</a></li><li><a href="robot-navigation.html#nav-training">Training</a></li><li><a href="robot-navigation.html#nav-metric">Metric goals and paths</a></li><li><a href="robot-navigation.html#nav-protocols">Evaluation protocols</a></li><li><a href="robot-navigation.html#nav-tartandrive">Results on TartanDrive 2.0</a></li><li><a href="robot-navigation.html#nav-pointbench">Results on PointBench</a></li><li><a href="robot-navigation.html#nav-latency">Planning latency</a></li></ul></td></tr>
+<tr><th scope="row"><a href="view-synthesis.html"><span class="secnum">L.</span> View synthesis</a></th><td><ul class="subsections"><li><a href="view-synthesis.html#vs-decoders">Decoders</a></li><li><a href="view-synthesis.html#vs-training">Training</a></li><li><a href="view-synthesis.html#vs-benchmark">Evaluation protocol</a></li><li><a href="view-synthesis.html#vs-results">Results</a></li></ul></td></tr>
+<tr><th scope="row"><a href="limitations.html"><span class="secnum">M.</span> Limitations</a></th><td><ul class="subsections"><li><a href="limitations.html#lm-memory">Memory growth and long sequences</a></li><li><a href="limitations.html#lm-grounding">3D language grounding</a></li><li><a href="limitations.html#lm-navigation">Robot navigation</a></li><li><a href="limitations.html#lm-view-synthesis">View synthesis</a></li><li><a href="limitations.html#lm-data">Training data</a></li><li><a href="limitations.html#lm-failures">Failure cases</a></li></ul></td></tr>
+<tr><th scope="row"><a href="extended-related-work.html"><span class="secnum">N.</span> Extended related work</a></th><td><ul class="subsections"><li><a href="extended-related-work.html#rw-decoding">Memory decoding</a></li><li><a href="extended-related-work.html#rw-encoding">Memory encoding</a></li><li><a href="extended-related-work.html#rw-pretraining">Geometric pretraining and feed-forward reconstruction</a></li><li><a href="extended-related-work.html#rw-foundation">Foundation models for spatial intelligence</a></li></ul></td></tr>
+
+
+
+
+
+
+
+
+</tbody>
+</table>
+</nav>
+<h2 class="list-title" id="paper-map">Paper to supplement mapping</h2>
+<p class="map-intro">Each row links the pages that expand a figure, table, or section of the paper.</p>
+<table class="quick-overview paper-map">
+<thead><tr><th scope="col">Paper</th><th scope="col">Supplement</th></tr></thead>
+<tbody>
+
+<tr><th scope="row">Fig. 1, right<span class="map-topic">Transfer scaling</span></th><td><ul><li><a href="scaling-studies.html"><span class="secnum">E.</span> Scaling studies</a>, <a href="scaling-studies.html#sc-transfer">Transfer scaling</a>, <a href="scaling-studies.html#sc-dino">DINO initialization</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 2 and Table 1<span class="map-topic">Related work</span></th><td><ul><li><a href="extended-related-work.html"><span class="secnum">N.</span> Extended related work</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 3.2<span class="map-topic">Rolling causal memory</span></th><td><ul><li><a href="online-memory.html"><span class="secnum">G.</span> Online memory</a>, <a href="online-memory.html#rs-accuracy-title">Rolling causal memory</a>, <a href="online-memory.html#rs-cache-title">Cached sparse inference</a>, <a href="online-memory.html#rs-training-title">Training cost</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 4<span class="map-topic">TDX benchmark</span></th><td><ul><li><a href="benchmark-breakdowns.html"><span class="secnum">F.</span> Benchmark breakdowns</a>, <a href="benchmark-breakdowns.html#bb-tdx">TDX</a>, <a href="benchmark-breakdowns.html#bb-failures">Scoring failures</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 4<span class="map-topic">Training data</span></th><td><ul><li><a href="data-overview.html"><span class="secnum">B.</span> Data overview</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 4.1 and Fig. 4<span class="map-topic">Loss, decoders, and reference frame</span></th><td><ul><li><a href="pretraining-recipe.html"><span class="secnum">A.</span> Pretraining recipe</a>, <a href="pretraining-recipe.html#pr-loss">Loss</a></li><li><a href="modeling-ablations.html"><span class="secnum">C.</span> Modeling ablations</a></li><li><a href="learned-world-frame.html"><span class="secnum">H.</span> Learned world frame</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 4.2 and Table 2<span class="map-topic">Architectures at equal budgets</span></th><td><ul><li><a href="architecture-comparisons.html"><span class="secnum">D.</span> Architecture comparisons</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 4.3 and Fig. 5<span class="map-topic">Model size and training context</span></th><td><ul><li><a href="scaling-studies.html"><span class="secnum">E.</span> Scaling studies</a>, <a href="scaling-studies.html#sc-model">Model size and images seen</a>, <a href="scaling-studies.html#sc-context">Training context</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 4.3<span class="map-topic">Training stages and readout forcing</span></th><td><ul><li><a href="pretraining-recipe.html"><span class="secnum">A.</span> Pretraining recipe</a>, <a href="pretraining-recipe.html#pr-stages">Stages</a></li><li><a href="modeling-ablations.html"><span class="secnum">C.</span> Modeling ablations</a>, <a href="modeling-ablations.html#ma-readout">Readout forcing</a></li></ul></td></tr>
+<tr><th scope="row">Table 3<span class="map-topic">TDX results</span></th><td><ul><li><a href="benchmark-breakdowns.html"><span class="secnum">F.</span> Benchmark breakdowns</a>, <a href="benchmark-breakdowns.html#bb-tdx-results">TDX results</a>, <a href="benchmark-breakdowns.html#bb-view-order">View order</a></li></ul></td></tr>
+<tr><th scope="row">Table 4<span class="map-topic">Long-context results</span></th><td><ul><li><a href="benchmark-breakdowns.html"><span class="secnum">F.</span> Benchmark breakdowns</a>, <a href="benchmark-breakdowns.html#bb-long-context-results">Long-context results</a></li></ul></td></tr>
+<tr><th scope="row">Table 5 and Fig. 6<span class="map-topic">Online reconstruction</span></th><td><ul><li><a href="online-memory.html"><span class="secnum">G.</span> Online memory</a>, <a href="online-memory.html#om-results">Online results on TDX</a>, <a href="online-memory.html#rs-revision-title">Revising past predictions</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 4.4<span class="map-topic">SLAM benchmarks</span></th><td><ul><li><a href="online-memory.html"><span class="secnum">G.</span> Online memory</a>, <a href="online-memory.html#om-slam">SLAM</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 5.1, Fig. 7, and Table 6<span class="map-topic">4D tracking</span></th><td><ul><li><a href="tracking.html"><span class="secnum">I.</span> 4D tracking</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 5.2, Fig. 8, and Table 7<span class="map-topic">3D language grounding</span></th><td><ul><li><a href="language-grounding.html"><span class="secnum">J.</span> 3D language grounding</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 5.3, Fig. 9, and Table 8<span class="map-topic">Robot navigation</span></th><td><ul><li><a href="robot-navigation.html"><span class="secnum">K.</span> Robot navigation</a></li></ul></td></tr>
+<tr><th scope="row">Sec. 6<span class="map-topic">Open questions</span></th><td><ul><li><a href="limitations.html"><span class="secnum">M.</span> Limitations</a></li></ul></td></tr>
+</tbody>
+</table>
+<footer class="reader-footer"><a href="../index.html"><img src="../images/memor.svg" width="102" height="19" alt="Memor home"></a><span>Copyright © 2026 Meta Platforms, Inc. and Carnegie Mellon University</span></footer>
+</main>
+<script defer src="assets/supplement.js"></script>
+<script defer src="assets/search.js" data-base=""></script>
+<script defer src="assets/reader.js"></script>
+</body>
+</html>

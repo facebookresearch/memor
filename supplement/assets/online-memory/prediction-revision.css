@@ -1,0 +1,38 @@
+#online-memory .pr-revision {margin:18px 0 24px;color:#243441;font-family:inherit;}
+#online-memory .pr-invariant {font-size:12px;line-height:1.5;color:#526776;margin:0 0 10px;}
+#online-memory .pr-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+#online-memory .pr-card {margin:0;padding:10px 6px;border:1px solid #cad5dd;border-radius:5px;background:#fcfdfe;}
+#online-memory .pr-card-updated {border:2px solid #56866e;}
+#online-memory .pr-card h4 {font-size:14px;line-height:1.4;margin:0 5px 4px;}
+#online-memory .pr-card svg {display:block;width:100%;height:auto;}
+#online-memory .pr-card figcaption {margin:8px 6px 0;font-size:12px;line-height:1.5;color:#405665;}
+#online-memory .pr-text {font-family:inherit;font-size:12px;fill:#243441;}
+#online-memory .pr-heading {font-size:12px;font-weight:650;fill:#526776;}
+#online-memory .pr-memory-set {fill:#f7fbf8;stroke:#9bb8a6;stroke-width:1;}
+#online-memory .pr-memory {fill:#deeee3;stroke:#729d82;stroke-width:1.3;}
+#online-memory .pr-memory-label {font-weight:650;}
+#online-memory .pr-token {fill:#c8e0d0;stroke:#789b85;stroke-width:.8;}
+#online-memory .pr-token-label {font-size:10px;fill:#315442;}
+#online-memory .pr-new-memory {fill:#d1eddb;stroke:#357453;stroke-width:2;}
+#online-memory .pr-new-label {font-size:11px;font-weight:650;fill:#275c42;}
+#online-memory .pr-query-box {fill:#f1f5f8;stroke:#acbfcc;stroke-width:1;}
+#online-memory .pr-query-label {font-size:11px;}
+#online-memory .pr-decoder {fill:#dfeaf2;stroke:#6e96b1;stroke-width:1.5;}
+#online-memory .pr-decoder-label {font-weight:650;}
+#online-memory .pr-output {fill:#f5f7f8;stroke:#b7c6d0;stroke-width:1;}
+#online-memory .pr-output-updated {fill:#edf5f1;stroke:#56866e;stroke-width:1.7;}
+#online-memory .pr-output-label {font-size:11px;font-weight:650;}
+#online-memory .pr-small {font-size:10px;fill:#657783;}
+#online-memory .pr-path {fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+#online-memory .pr-read {stroke:#316a54;}
+#online-memory .pr-query {stroke:#497897;}
+#online-memory .pr-arrow-read {fill:#316a54;}
+#online-memory .pr-arrow-query {fill:#497897;}
+@media (max-width:700px) {
+  #online-memory .pr-grid {grid-template-columns:1fr;}
+  #online-memory .pr-card svg {max-width:410px;margin:0 auto;}
+  #online-memory .pr-card h4 {font-size:13px;}
+}
+@media print {
+  #online-memory .pr-card {break-inside:avoid;}
+}

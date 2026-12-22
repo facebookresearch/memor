@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J. 3D language grounding | Memor supplementary material</title>
+<link rel="stylesheet" href="assets/supplement.css">
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../images/icon.svg"><meta name="theme-color" content="#f6f5ee">
+<link rel="stylesheet" href="../reader.css">
+<link rel="stylesheet" href="../typography.css">
+<link rel="stylesheet" href="assets/extension.css">
+<script>if (window.frameElement?.hasAttribute('data-memor-chapter')) document.documentElement.classList.add('embedded');</script>
+<link rel="icon" href="../images/memor.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../images/memor-touch.png">
+<link rel="stylesheet" href="../header.css">
+</head>
+<body class="section-page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+    <div class="wrap navrow">
+      <a class="home" href="../index.html#overview" aria-label="Memor home"><img src="../images/icon.svg" width="28" height="28" alt=""></a>
+      <button class="contents-toggle" aria-controls="guide" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h16"/></svg><span>Contents</span></button>
+      <div class="quick"><a href="../index.html#memory">Explore in 3D</a><a href="../index.html#method">Method</a><a href="../index.html#films">Tasks</a><a href="../index.html#scaling">Results &amp; scaling</a><a href="../index.html#quest">Demo</a><a href="../index.html#memeor">Memeor</a></div>
+      <div class="resources">
+        <button class="search-open" aria-label="Search the supplement" aria-controls="guide"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
+        <a class="supplement-link" href="index.html">Supplement</a>
+        <a class="project-link" href="https://github.com/facebookresearch/memor" target="_blank" rel="noopener">Code</a>
+        <a class="project-link" href="https://huggingface.co/facebook/memor" target="_blank" rel="noopener">Weights</a>
+        <a class="solid" href="../assets/memor_paper.pdf" target="_blank" rel="noopener"><span class="long-read">Read paper</span><span class="short-read">Paper</span> <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </div>
+    <div class="pace" aria-hidden="true"></div>
+  </header>
+  <button tabindex="-1" class="curtain" aria-label="Close contents" hidden></button>
+<div class="layout">
+<header class="crumb"><a href="index.html">Supplement</a><span>Chapter J</span></header>
+<aside id="guide" class="toc" aria-label="Research chapters">
+  <div class="guide-head"><label class="supp-search lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" autocomplete="off" placeholder="Search Memor" aria-label="Search the supplement" aria-expanded="false"><kbd>/</kbd></label></div>
+  <div class="guide-scroll"><div class="guide-list"><p class="mono"><a href="index.html">Research chapters</a></p>
+<ol id="chapters">
+<li><a href="pretraining-recipe.html"><span class="secnum">A.</span> Pretraining recipe</a></li>
+<li><a href="data-overview.html"><span class="secnum">B.</span> Data overview</a></li>
+<li><a href="modeling-ablations.html"><span class="secnum">C.</span> Modeling ablations</a></li>
+<li><a href="architecture-comparisons.html"><span class="secnum">D.</span> Architecture comparisons</a></li>
+<li><a href="scaling-studies.html"><span class="secnum">E.</span> Scaling studies</a></li>
+<li><a href="benchmark-breakdowns.html"><span class="secnum">F.</span> Benchmark breakdowns</a></li>
+<li><a href="online-memory.html"><span class="secnum">G.</span> Online memory</a></li>
+<li><a href="learned-world-frame.html"><span class="secnum">H.</span> Learned world frame</a></li>
+<li><a href="tracking.html"><span class="secnum">I.</span> 4D tracking</a></li>
+<li><a href="language-grounding.html" class="current" aria-current="page"><span class="secnum">J.</span> 3D language grounding</a><ol><li><a href="#lg-decoder">Decoder</a></li><li><a href="#lg-training">Training</a></li><li><a href="#lg-protocols">Evaluation protocols</a></li><li><a href="#lg-ovss">Open-vocabulary segmentation</a></li><li><a href="#lg-scanrefer">ScanRefer</a></li><li><a href="#lg-reruns">Baselines on equal terms</a></li><li><a href="#lg-viewpoints">Flexibility of viewing cameras</a></li><li><a href="#references">References</a></li></ol></li>
+<li><a href="robot-navigation.html"><span class="secnum">K.</span> Robot navigation</a></li>
+<li><a href="view-synthesis.html"><span class="secnum">L.</span> View synthesis</a></li>
+<li><a href="limitations.html"><span class="secnum">M.</span> Limitations</a></li>
+<li><a href="extended-related-work.html"><span class="secnum">N.</span> Extended related work</a></li>
+<li><a href="smerf.html">SMERF home navigation</a></li>
+</ol>
+  </div></div>
+</aside>
+<main id="content" tabindex="-1">
+<section id="language-grounding" data-section-title="3D language grounding">
+<h2><span class="secnum">J.</span> 3D language grounding</h2>
+<p>
+Memor grounds language by training only a decoder and a text encoder on its frozen memory, which never saw language during pretraining (Sec. 5.2 of the paper).
+Each query asks whether a 3D point belongs to the object that a description names, optionally as seen from a given camera.
+This section describes the decoder, its training, and the evaluation protocols, and extends Table 7 of the paper with results per dataset, boxes from object proposals, and the 3D baselines rerun on equal terms.
+It closes with how flexible the viewing camera is, which can be any pose, such as an inverted or top-down camera.
+</p>
+
+<h3 id="lg-decoder">Decoder</h3>
+<p>
+The grounding decoder has two branches of four cross-attention blocks: a language branch that reads the memory, and a point branch that reads the memory and the updated language features.
+The branches share the memory's key-value projection and normalization, and keep their own query and output projections and feed-forward layers.
+Like the pointmap decoder, both start from the last four blocks of <a class="cite" href="#bib-SimeoVSBOJKSYRMHWWDMSRVTBCMJLB2025" data-cite="SimeoVSBOJKSYRMHWWDMSRVTBCMJLB2025">DINOv3</a>.
+The text encoder, <a class="cite" href="#bib-KoukoMGWMMSAMOGWWX2024" data-cite="KoukoMGWMMSAMOGWWX2024">Jina CLIP-v1</a>, passes its 768-dimensional token features to the language branch rather than a pooled sentence embedding.
+The decoder, with 1.26B parameters, and the text encoder, with 137M, are the only trained modules, 14.5% of the 9.63B parameters of the system.
+</p>
+<p>
+A point query embeds a 3D position, and optionally the rotation and translation of a viewing camera, with MLPs, and the decoder returns one foreground logit for the description.
+Points do not attend to each other and there is no point-cloud encoder, so the memory itself must encode where objects are and how they relate to each other and to the viewer.
+Because the memory and its key-value projections stay fixed, they are computed once per scene and cached across descriptions.
+Positions and viewing cameras can lie anywhere in Memor's reconstructed frame, not only at its predicted points or input cameras (<a href="#fig-j1">Figure J1</a>).
+</p>
+<p>
+The viewing camera resolves viewer-relative words such as left, right, in front, and behind: its rotation fixes the viewer's orientation, and its translation the viewer's position.
+One decoder serves three modes, without a camera, with its orientation only, and with its full pose, for example the pose of an agent that uses Memor to ground descriptions from its own viewpoint.
+</p>
+
+<h3 id="lg-training">Training</h3>
+<p>
+The decoder learns from frame-level referential masks.
+Memor builds the memory from several views, but each description supervises only the points that Memor predicts for the pixels of its annotated frame, so training never relates an object across views.
+Each annotated frame contributes up to eight descriptions, plus one description of an absent object, with an empty mask, for every four; a description that names several instances takes the union of their masks.
+Each description samples 1,500 pixels.
+An <i>N</i>-view sample annotates up to &lceil;<i>N</i>/4&rceil; distinct frames, and single annotated images are mixed in, with 10% of their sampled pixels reserved for the foreground.
+</p>
+<p>
+The loss is a binary cross-entropy over the sampled pixels of each description, plus a Dice loss of equal weight for descriptions with at least one sampled foreground pixel, averaged over descriptions.
+To train all three camera modes, the viewing camera is dropped at random, and when it is kept, its translation is kept with probability 0.5.
+</p>
+<p>
+Memor's decoder trains for 70K updates on these 2D labels while its context grows from 2&ndash;8 to up to 36 views (<a href="#tab-j1">Table J1</a>).
+Memor 3D continues the same decoder and text encoder for 5K updates on 3D referential-grounding and segmentation labels, with the backbone still frozen; its learning rate decays over the last 2.5K updates, and its mesh-supervised samples hold 24&ndash;36 views.
+In Table 7 of the paper, Memor 3D is the Memor row trained with 3D labels.
+All training data are internal metric data, described here only in aggregate.
+</p>
+<figure class="table" id="tab-j1">
+<figcaption><span class="label">Table J1.</span> <b>Most grounding training uses frame-level 2D labels; Memor 3D adds a short continuation with 3D labels.</b>
+Updates per stage and in total, each stage continuing the previous one.</figcaption>
+<div class="table-scroll"><table class="booktabs"><thead><tr><th scope="col">Stage</th><th>Labels</th><th>Views</th><th>Updates</th><th>Total</th></tr></thead><tbody>
+<tr><th scope="row">Initial grounding</th><td>2D</td><td>2&ndash;8</td><td>35K</td><td>35K</td></tr>
+<tr><th scope="row">Longer context</th><td>2D</td><td>2&ndash;36</td><td>15K</td><td>50K</td></tr>
+<tr><th scope="row">Further 2D training (Memor)</th><td>2D</td><td>up to 36</td><td>20K</td><td>70K</td></tr>
+<tr><th scope="row">3D continuation (Memor 3D)</th><td>3D</td><td>up to 36</td><td>5K</td><td>75K</td></tr>
+</tbody></table></div>
+</figure>
+<p>
+Training uses Muon with a weight decay of 0.05 on 32 H200 GPUs in BF16, with learning rates of 10<sup>&minus;4</sup> for the decoder and 10<sup>&minus;5</sup> for the text encoder.
+Each 2D stage warms up for 500 updates and decays linearly to 1% of the peak over its last 5K updates.
+Memor's decoder costs about 2,272 H200 GPU-hours and the 3D continuation 205 more, 2,477 in total, which is 4.5% of the 54.5K GB300 GPU-hours of pretraining (<a href="pretraining-recipe.html#pr-stages">Pretraining recipe, Stages</a>).
+Its training encodes 61.0M images, 1.7% of the 3.62B images of pretraining, and 65.9M, or 1.8%, with the 3D continuation.
+</p>
+
+<h3 id="lg-protocols">Evaluation protocols</h3>
+<p>
+<strong>Memory and alignment.</strong>
+Both benchmarks build one memory per scene from RGB images alone and reuse it for every description of the scene.
+Memor predicts points in its own frame with the linear pointmap head of the frozen checkpoint, since the DPT head (<a href="pretraining-recipe.html#pr-head">Pretraining recipe, Linear and DPT heads</a>) was trained later.
+For scoring only, one similarity transform per scene maps these points to the benchmark's frame, fitted by Umeyama's method in float64 on 512 valid depth pixels per frame, whose 3D positions come from the reference depth and cameras.
+The reference depth and cameras never enter the memory.
+</p>
+<p>
+<strong>Open-vocabulary segmentation.</strong>
+We follow the evaluation of <a class="cite" href="#bib-AlamaJBKWS2026" data-cite="AlamaJBKWS2026">RADSeg</a> and <a class="cite" href="#bib-AlamaBHKQWHKS2025" data-cite="AlamaBHKQWHKS2025">RayFronts</a> on 12 <a class="cite" href="#bib-DaiCSHFN2017" data-cite="DaiCSHFN2017">ScanNet</a> scenes, 9 <a class="cite" href="#bib-YeshwLND2023" data-cite="YeshwLND2023">ScanNet++</a> scenes, and 8 <a class="cite" href="#bib-StraubWM2019" data-cite="StraubWM2019">Replica</a> scenes, each encoded from 32 uniformly sampled frames.
+The evaluator fuses the reference depth into 5&nbsp;cm voxels, whose centers we map into Memor's frame and query with every class name, without a viewing camera.
+Each center takes the class with the highest foreground score, and voting among the five nearest centers transfers these labels to the evaluation points.
+</p>
+<p>
+<strong>Segmentation baselines.</strong>
+We run all baselines on the same 32 frames per scene, at 640&times;864 pixels on ScanNet, 640&times;960 on ScanNet++, and 640&times;1136 on Replica (height &times; width).
+We prompt SAM 3.1 with class names at a detection threshold of 0.5 and run RADSeg on 336-pixel crops with a stride of 112 pixels, without SAM refinement.
+For S4VY, we sum the instance masks in each frame, weighting each sigmoid mask by the softmax probability of the class after excluding the null logit.
+We lift these predictions into 5&nbsp;cm voxels with the reference depth and cameras, whereas UniVLG and Qwen-3D 7B read the images and the same geometry and predict masks directly on the voxelized depth cloud, not the mesh.
+We transfer all predictions to the evaluation points by the same five-neighbor vote.
+</p>
+<details><summary>Evaluated segmentation scenes</summary><ul>
+<li><strong>ScanNet:</strong> <code>scene0011_00</code>, <code>scene0011_01</code>, <code>scene0050_00</code>, <code>scene0050_01</code>, <code>scene0050_02</code>, <code>scene0231_00</code>, <code>scene0231_01</code>, <code>scene0231_02</code>, <code>scene0378_00</code>, <code>scene0378_01</code>, <code>scene0378_02</code>, <code>scene0518_00</code>.</li>
+<li><strong>ScanNet++:</strong> <code>00777c41d4</code>, <code>20ff72df6e</code>, <code>2b1dc6d6a5</code>, <code>a5114ca13d</code>, <code>bcd2436daf</code>, <code>bf6e439e38</code>, <code>d551dac194</code>, <code>ea42cd27e6</code>, <code>f9f95681fd</code>.</li>
+<li><strong>Replica:</strong> <code>office0</code>&ndash;<code>office4</code>, <code>room0</code>&ndash;<code>room2</code>.</li>
+</ul></details>
+<p>
+<strong>ScanRefer.</strong>
+We evaluate the 9,508 validation descriptions of <a class="cite" href="#bib-ChenCN2020" data-cite="ChenCN2020">ScanRefer</a> in 141 scenes, each scene encoded from 32 frames with valid cameras, sampled uniformly including both ends of the sequence and resized to 336&times;448 pixels.
+Memor predicts a point for every input pixel; after alignment, we group these points into 2&nbsp;cm voxels and query each voxel at the mean of its points, so no query point comes from the reference mesh.
+Voxels with a positive logit are foreground, we keep their largest DBSCAN cluster (4&nbsp;cm radius, at least ten points), and the direct box encloses it; an empty prediction counts as a miss.
+With proposals, the box comes from the external Mask3D proposal that best overlaps the foreground voxels, chosen by the predicted mask, not by the target.
+Accuracy is the share of descriptions whose box reaches a 3D IoU of 0.25 or 0.5 with the annotated box.
+When used, the viewing camera is the camera from which the description was written, mapped into Memor's frame; it changes neither the frames nor the memory.
+</p>
+<p>
+<strong>ScanRefer baselines.</strong>
+The published <a class="cite" href="#bib-ZhangLKWC2026" data-cite="ZhangLKWC2026">S4VY</a> evaluation covers 700 descriptions from 121 ScanRefer validation scenes.
+For <a href="#tab-j3">Table J3</a>, we therefore run S4VY on all 9,508 descriptions in 141 scenes, with the same 32 frames as Memor and reference geometry for the 3D boxes.
+We use the released segmenter with backbone LoRA and the 4B grounder's query stream, without adaptive search, the box stream, or the critic.
+Windows of eight frames overlap by four and share a reasoning prefix computed from all 32 frames. We weight instance votes by confidence and treat null predictions as abstentions.
+</p>
+<p>
+For the other baselines we report the published results.
+Video-3D LLM, GPT4Scene, LLaVA-3D, and VG LLM use 32 frames, CoordRefer selects a reference view among 32 frames and grounds in it with its temporal neighbors, and UniVLG and Qwen-3D read the scene's 3D input.
+Beyond the frames, Video-3D LLM and LLaVA-3D place image features in 3D with the scan's depth and cameras, and GPT4Scene adds a top-down image of the scan's reconstruction, so Table J3 counts all three as 3D inputs.
+VG LLM and CoordRefer read only images, but each predicts a box in one view and maps it into the scene with that view's ground-truth camera.
+Their results with proposals come from their own proposals or two-stage refinement.
+<a class="cite" href="#bib-ZhangLTWL2026" data-cite="ZhangLTWL2026">3D-IDE</a> selects a box from object proposals, so we report its accuracy only in the proposal columns.
+</p>
+
+<h3 id="lg-ovss">Open-vocabulary segmentation</h3>
+<p>
+Trained only with 2D labels, Memor has the highest mIoU of the 2D-trained methods on ScanNet and ScanNet++, while on Replica SAM 3.1 has the highest mIoU and RADSeg the highest f-mIoU (<a href="#tab-j2">Table J2</a>).
+Memor 3D has the highest mIoU and f-mIoU on all three datasets, averaging 52.9 and 68.4, respectively.
+</p>
+<figure class="table" id="tab-j2">
+<figcaption><span class="label">Table J2.</span> <b>Memor transfers frame-level supervision to 3D segmentation, and the 3D continuation improves every metric.</b>
+3D open-vocabulary segmentation mIoU and frequency-weighted mIoU (f-mIoU) per dataset, in percent, with 32 frames per scene. Ranks are within each group.</figcaption>
+<div class="table-scroll"><table class="booktabs"><thead><tr><th rowspan="2" scope="col">Methods</th><th colspan="2">ScanNet</th><th colspan="2">ScanNet++</th><th colspan="2">Replica</th></tr><tr><th>mIoU&uarr;</th><th>f-mIoU&uarr;</th><th>mIoU&uarr;</th><th>f-mIoU&uarr;</th><th>mIoU&uarr;</th><th>f-mIoU&uarr;</th></tr></thead><tbody>
+<tr class="row-group"><th colspan="7">Trained with 2D labels</th></tr>
+<tr><th scope="row"><a class="cite" href="#bib-CarioGHDHSRAKHLMGKMGWSRAMXWZMHDVPLLKCDRSZF2026" data-cite="CarioGHDHSRAKHLMGKMGWSRAMXWZMHDVPLLKCDRSZF2026">SAM 3.1</a></th><td class="ranksecond">45.7</td><td class="rankfirst">60.8</td><td class="ranksecond">46.3</td><td class="ranksecond">64.3</td><td class="rankfirst">36.6</td><td>51.5</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-AlamaJBKWS2026" data-cite="AlamaJBKWS2026">RADSeg</a></th><td>42.5</td><td>53.2</td><td>35.1</td><td>55.4</td><td class="ranksecond">35.2</td><td class="rankfirst">59.4</td></tr>
+<tr><th scope="row"><strong>Memor</strong></th><td class="rankfirst">46.4</td><td class="ranksecond">57.7</td><td class="rankfirst">51.9</td><td class="rankfirst">67.5</td><td>33.7</td><td class="ranksecond">55.2</td></tr>
+<tr class="row-group"><th colspan="7">Trained with 3D labels</th></tr>
+<tr><th scope="row"><a class="cite" href="#bib-LinJLF2026" data-cite="LinJLF2026">Qwen-3D 7B</a></th><td>42.6</td><td>54.8</td><td>26.8</td><td>47.1</td><td>19.3</td><td>38.6</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-ZhangLKWC2026" data-cite="ZhangLKWC2026">S4VY</a></th><td>38.2</td><td>52.9</td><td class="ranksecond">35.6</td><td class="ranksecond">65.2</td><td>17.7</td><td>25.4</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-JainSWAMSMF2025" data-cite="JainSWAMSMF2025">UniVLG</a></th><td class="ranksecond">50.2</td><td class="ranksecond">62.5</td><td>32.4</td><td>59.4</td><td class="ranksecond">22.0</td><td class="ranksecond">46.0</td></tr>
+<tr><th scope="row"><strong>Memor 3D</strong></th><td class="rankfirst">56.6</td><td class="rankfirst">68.2</td><td class="rankfirst">59.3</td><td class="rankfirst">74.0</td><td class="rankfirst">42.7</td><td class="rankfirst">63.0</td></tr>
+</tbody></table></div>
+</figure>
+
+<h3 id="lg-scanrefer">ScanRefer</h3>
+<p>
+Without a viewing camera, Memor 3D reaches 58.6 Acc@0.25 and 38.0 Acc@0.5 with direct boxes, ahead of every method that takes only images; the next best, CoordRefer, reaches 51.1 and 23.6 (<a href="#tab-j3">Table J3</a>).
+The viewing camera adds 4.5 points at IoU 0.25 with its orientation and 10.1 with its full pose.
+Selecting among Mask3D proposals by the predicted mask raises the scores to 62.9 and 57.0 without a camera, and to 73.8 and 66.9 with the full pose.
+At IoU 0.5, even with the full pose, Memor's direct boxes reach 43.4 against 56.4 for UniVLG, which reads the scene's point cloud.
+</p>
+<figure class="table" id="tab-j3">
+<figcaption><span class="label">Table J3.</span> <b>Memor 3D is the most accurate method that takes only images, and the viewing camera raises its accuracy further.</b>
+ScanRefer validation accuracy (%) over 9,508 descriptions in 141 scenes. Direct boxes enclose the predicted mask; with proposals, Memor selects the external Mask3D proposal, computed from the scan's point cloud, that best overlaps its mask, and the published baselines use their own proposals or two-stage refinement, each under its own protocol. Gray rows add the camera from which each description was written and are not ranked; ranks are within each group; &ndash;: not reported.</figcaption>
+<div class="table-scroll"><table class="booktabs"><thead><tr><th rowspan="2" scope="col">Methods</th><th colspan="2">Direct boxes</th><th colspan="2">With proposals</th></tr><tr><th>Acc@0.25&uarr;</th><th>Acc@0.5&uarr;</th><th>Acc@0.25&uarr;</th><th>Acc@0.5&uarr;</th></tr></thead><tbody>
+<tr class="row-group"><th colspan="5">Image inputs, trained with 2D labels</th></tr>
+<tr><th scope="row"><strong>Memor</strong></th><td>45.1</td><td>26.9</td><td>49.3</td><td>44.1</td></tr>
+<tr class="refval"><th scope="row">&nbsp;&nbsp;+ viewing camera orientation</th><td>51.1</td><td>29.6</td><td>55.9</td><td>50.3</td></tr>
+<tr class="refval"><th scope="row">&nbsp;&nbsp;+ viewing camera pose</th><td>55.1</td><td>31.2</td><td>60.9</td><td>54.8</td></tr>
+<tr class="row-group"><th colspan="5">3D inputs, trained with 3D labels</th></tr>
+<tr><th scope="row"><a class="cite" href="#bib-ZhengHW2025" data-cite="ZhengHW2025">Video-3D LLM</a></th><td>&ndash;</td><td>&ndash;</td><td>58.1</td><td>51.7</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-QiZFWZ2026" data-cite="QiZFWZ2026">GPT4Scene</a></th><td>&ndash;</td><td>&ndash;</td><td class="ranksecond">62.6</td><td class="ranksecond">57.0</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-ZhuWZPL2025" data-cite="ZhuWZPL2025">LLaVA-3D</a></th><td>50.1</td><td>42.7</td><td class="rankfirst">63.9</td><td class="rankfirst">58.6</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-ZhangLKWC2026" data-cite="ZhangLKWC2026">S4VY</a></th><td>48.2</td><td>40.0</td><td>&ndash;</td><td>&ndash;</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-LinJLF2026" data-cite="LinJLF2026">Qwen-3D 7B</a></th><td class="ranksecond">62.8</td><td class="ranksecond">54.7</td><td>&ndash;</td><td>&ndash;</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-JainSWAMSMF2025" data-cite="JainSWAMSMF2025">UniVLG</a></th><td class="rankfirst">63.5</td><td class="rankfirst">56.4</td><td>&ndash;</td><td>&ndash;</td></tr>
+<tr class="row-group"><th colspan="5">Image inputs, trained with 3D labels</th></tr>
+<tr><th scope="row"><a class="cite" href="#bib-ZhangCZXHMCYCHQXZ2025" data-cite="ZhangCZXHMCYCHQXZ2025">SPAR-mix</a></th><td>31.9</td><td>12.4</td><td>48.8</td><td>43.1</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-ZhengHLW2025" data-cite="ZhengHLW2025">VG LLM</a></th><td>41.6</td><td>14.9</td><td>57.6</td><td>50.9</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-LiZCCWZ2026" data-cite="LiZCCWZ2026">CoordRefer</a></th><td class="ranksecond">51.1</td><td class="ranksecond">23.6</td><td>60.0</td><td>53.4</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-ZhangLTWL2026" data-cite="ZhangLTWL2026">3D-IDE</a></th><td>&ndash;</td><td>&ndash;</td><td class="ranksecond">60.9</td><td class="ranksecond">54.5</td></tr>
+<tr><th scope="row"><strong>Memor 3D</strong></th><td class="rankfirst">58.6</td><td class="rankfirst">38.0</td><td class="rankfirst">62.9</td><td class="rankfirst">57.0</td></tr>
+<tr class="refval"><th scope="row">&nbsp;&nbsp;+ viewing camera orientation</th><td>63.1</td><td>40.7</td><td>68.0</td><td>61.6</td></tr>
+<tr class="refval"><th scope="row">&nbsp;&nbsp;+ viewing camera pose</th><td>68.7</td><td>43.4</td><td>73.8</td><td>66.9</td></tr>
+</tbody></table></div>
+</figure>
+
+<h3 id="lg-reruns">Baselines on equal terms</h3>
+<p>
+We rerun UniVLG and Qwen-3D 7B on the same 32 frames, first with ScanNet's ground-truth point cloud and then with aligned points predicted by the frozen backbone used for the 2D-only results (<a href="#tab-j4">Table J4</a>).
+With Memor's voxel readout and scoring, replacing ground-truth points with predicted points changes either method's accuracy by at most 1.9 points.
+</p>
+<p>
+Both baselines score well below their published results even on the ground-truth point cloud.
+In their published evaluations, both methods predict on the scan's mesh vertices and pool predictions over mesh segments (<a href="#tab-j3">Table J3</a>).
+Keeping the ground-truth point cloud but switching to Memor's voxel readout and evaluation protocol lowers direct box accuracy at IoU 0.5 from 56.4 to 38.8 for UniVLG and from 54.7 to 34.9 for Qwen-3D 7B.
+</p>
+<p>
+Both reruns keep the baselines' released weights and their own image and language processing.
+The points give each feature its 3D position, and the 2&nbsp;cm voxels of Memor's protocol become their query points, with no mesh vertices and no pooling over mesh segments.
+Qwen-3D runs at its native 480&times;640 pixels, with predicted points upsampled by nearest neighbor.
+For each description, we take the logits of the baseline's highest-scoring object query at every point and score them exactly as Memor's, with the same proposals.
+</p>
+<figure class="table" id="tab-j4">
+<figcaption><span class="label">Table J4.</span> <b>With the same voxel readout, UniVLG and Qwen-3D 7B obtain similar accuracy with predicted and ground-truth points.</b>
+ScanRefer accuracy (%) over 9,508 descriptions with no viewing camera. Gray rows give the published results with a mesh-based readout (Table J3). The two reruns of each method differ only in their input geometry. &ndash;: not reported.</figcaption>
+<div class="table-scroll"><table class="booktabs"><thead><tr><th rowspan="2" scope="col">Methods</th><th colspan="2">Direct boxes</th><th colspan="2">With proposals</th></tr><tr><th>Acc@0.25&uarr;</th><th>Acc@0.5&uarr;</th><th>Acc@0.25&uarr;</th><th>Acc@0.5&uarr;</th></tr></thead><tbody>
+<tr class="row-group"><th colspan="5">Published results (Table J3)</th></tr>
+<tr class="refval"><th scope="row"><a class="cite" href="#bib-LinJLF2026" data-cite="LinJLF2026">Qwen-3D 7B</a></th><td>62.8</td><td>54.7</td><td>&ndash;</td><td>&ndash;</td></tr>
+<tr class="refval"><th scope="row"><a class="cite" href="#bib-JainSWAMSMF2025" data-cite="JainSWAMSMF2025">UniVLG</a></th><td>63.5</td><td>56.4</td><td>&ndash;</td><td>&ndash;</td></tr>
+<tr class="row-group"><th colspan="5">Using the ground-truth point cloud</th></tr>
+<tr><th scope="row"><a class="cite" href="#bib-LinJLF2026" data-cite="LinJLF2026">Qwen-3D 7B</a></th><td>53.8</td><td>34.9</td><td>58.7</td><td>52.8</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-JainSWAMSMF2025" data-cite="JainSWAMSMF2025">UniVLG</a></th><td>55.6</td><td>38.8</td><td>60.0</td><td>54.7</td></tr>
+<tr class="row-group"><th colspan="5">Using aligned predicted points</th></tr>
+<tr><th scope="row"><a class="cite" href="#bib-LinJLF2026" data-cite="LinJLF2026">Qwen-3D 7B</a></th><td>55.7</td><td>35.8</td><td>58.9</td><td>53.2</td></tr>
+<tr><th scope="row"><a class="cite" href="#bib-JainSWAMSMF2025" data-cite="JainSWAMSMF2025">UniVLG</a></th><td>56.3</td><td>39.0</td><td>58.9</td><td>53.6</td></tr>
+</tbody></table></div>
+</figure>
+
+<h3 id="lg-viewpoints">Flexibility of viewing cameras</h3>
+<p>
+The viewing camera is an input of the decoder and never enters the memory, so it can be any pose in Memor's frame, including poses unlike any input view, such as an agent's own viewpoint or a top-down or inverted camera.
+In <a href="#fig-j1">Figure J1</a>, a camera away from all eight input cameras grounds &ldquo;the monitor on the left&rdquo; and &ldquo;the monitor on the right&rdquo;, and rolling it by 180&deg; swaps the two predictions, as the words require.
+A top-down camera turned by 180&deg; swaps them in the same way (<a href="#fig-j2">Figure J2</a>), and a camera rolled by 90&deg; still separates them (<a href="#fig-j3">Figure J3</a>).
+</p>
+<p>
+These are selected examples: they show that such queries can work, not how reliably they do.
+From above, the same left and right queries fail to distinguish the monitors in the workspace of Figure J1. With the camera rolled by 90&deg;, they can also fail to distinguish chairs.
+</p>
+<figure class="fig" id="fig-j1">
+<img src="assets/grounding-novel-viewpoints/scene-a-translated-camera-plan.jpg" alt="Eight blue input cameras and, apart from them, a magenta query camera and its viewing direction." style="max-width:min(340px,100%);height:auto">
+<p class="panel-label">Input cameras in blue, query camera in magenta</p>
+<p><strong>Upright query camera</strong></p>
+<div class="panels"><div><img src="assets/grounding-novel-viewpoints/scene-a-translated-left.jpg" alt="Prediction for the monitor on the left from the upright camera."><p class="panel-label">&ldquo;the monitor on the left&rdquo;</p></div><div><img src="assets/grounding-novel-viewpoints/scene-a-translated-right.jpg" alt="Prediction for the monitor on the right from the upright camera."><p class="panel-label">&ldquo;the monitor on the right&rdquo;</p></div></div>
+<p><strong>Inverted query camera, rolled by 180&deg;</strong></p>
+<div class="panels"><div><img src="assets/grounding-novel-viewpoints/scene-a-inverted-left.jpg" alt="Prediction for the monitor on the left from the inverted camera."><p class="panel-label">&ldquo;the monitor on the left&rdquo;</p></div><div><img src="assets/grounding-novel-viewpoints/scene-a-inverted-right.jpg" alt="Prediction for the monitor on the right from the inverted camera."><p class="panel-label">&ldquo;the monitor on the right&rdquo;</p></div></div>
+<figcaption><span class="label">Figure J1.</span> <b>Rolling the query camera by 180&deg; swaps which monitor is on the left, and the grounding follows.</b>
+A ScanNet++ workspace, encoded once from eight images and queried by Memor 3D from a camera that belongs to none of them. The upright and inverted cameras share their position and viewing direction, and each panel is a separate decoder call conditioned on its camera, rendered through that camera, with the predicted foreground (sigmoid above 0.5) in amber on Memor's own predicted points. Ceiling points are clipped for display, and the masks of these selected examples are not exact.</figcaption>
+</figure>
+<figure class="fig" id="fig-j2">
+<p><strong>Looking straight down, heading 0&deg;</strong></p>
+<div class="panels three"><div><a href="assets/grounding-novel-viewpoints/scene-b-topdown-heading0-camera-plan.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-topdown-heading0-camera-plan.jpg" alt="Plan view: eight blue input cameras and a magenta query camera above the desks, its arrow marking the top of the image." loading="lazy"></a><p class="panel-label">Input cameras in blue, query camera in magenta</p></div><div><a href="assets/grounding-novel-viewpoints/scene-b-topdown-heading0-left.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-topdown-heading0-left.jpg" alt="Looking straight down, heading 0&deg;: prediction for the monitor on the left." loading="lazy"></a><p class="panel-label">&ldquo;the monitor on the left&rdquo;</p></div><div><a href="assets/grounding-novel-viewpoints/scene-b-topdown-heading0-right.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-topdown-heading0-right.jpg" alt="Looking straight down, heading 0&deg;: prediction for the monitor on the right." loading="lazy"></a><p class="panel-label">&ldquo;the monitor on the right&rdquo;</p></div></div>
+<p><strong>Same position, heading 180&deg;</strong></p>
+<div class="panels three"><div><a href="assets/grounding-novel-viewpoints/scene-b-topdown-heading180-camera-plan.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-topdown-heading180-camera-plan.jpg" alt="Plan view of the same query camera turned by 180 degrees." loading="lazy"></a><p class="panel-label">Input cameras in blue, query camera in magenta</p></div><div><a href="assets/grounding-novel-viewpoints/scene-b-topdown-heading180-left.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-topdown-heading180-left.jpg" alt="Same position, heading 180&deg;: prediction for the monitor on the left." loading="lazy"></a><p class="panel-label">&ldquo;the monitor on the left&rdquo;</p></div><div><a href="assets/grounding-novel-viewpoints/scene-b-topdown-heading180-right.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-topdown-heading180-right.jpg" alt="Same position, heading 180&deg;: prediction for the monitor on the right." loading="lazy"></a><p class="panel-label">&ldquo;the monitor on the right&rdquo;</p></div></div>
+<figcaption><span class="label">Figure J2.</span> <b>Turning a top-down camera by 180&deg; swaps which monitor is on the left, and the grounding follows.</b>
+A second ScanNet++ workspace, encoded from eight images and queried by Memor 3D from 2.55&nbsp;m above the floor, a viewpoint unlike any input image. At heading 0&deg;, the two descriptions select different monitors; at heading 180&deg;, image left and right reverse, and the monitor selected as on the right becomes the one selected as on the left. In the plans, the arrow marks the top of the image.</figcaption>
+</figure>
+<figure class="fig" id="fig-j3">
+<p><strong>Upright query camera</strong></p>
+<div class="panels three"><div><a href="assets/grounding-novel-viewpoints/scene-b-roll90-upright-camera-plan.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-roll90-upright-camera-plan.jpg" alt="Plan view: eight blue input cameras and a magenta query camera at the edge of the room." loading="lazy"></a><p class="panel-label">Input cameras in blue, query camera in magenta</p></div><div><a href="assets/grounding-novel-viewpoints/scene-b-roll90-upright-left.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-roll90-upright-left.jpg" alt="Upright query camera: prediction for the monitor on the left." loading="lazy"></a><p class="panel-label">&ldquo;the monitor on the left&rdquo;</p></div><div><a href="assets/grounding-novel-viewpoints/scene-b-roll90-upright-right.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-roll90-upright-right.jpg" alt="Upright query camera: prediction for the monitor on the right." loading="lazy"></a><p class="panel-label">&ldquo;the monitor on the right&rdquo;</p></div></div>
+<p><strong>Same camera rolled by 90&deg; about its viewing axis</strong></p>
+<div class="panels three"><div><a href="assets/grounding-novel-viewpoints/scene-b-roll90-camera-plan.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-roll90-camera-plan.jpg" alt="Plan view of the same query camera, rolled by 90 degrees." loading="lazy"></a><p class="panel-label">Input cameras in blue, query camera in magenta</p></div><div><a href="assets/grounding-novel-viewpoints/scene-b-roll90-left.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-roll90-left.jpg" alt="Same camera rolled by 90&deg; about its viewing axis: prediction for the monitor on the left." loading="lazy"></a><p class="panel-label">&ldquo;the monitor on the left&rdquo;</p></div><div><a href="assets/grounding-novel-viewpoints/scene-b-roll90-right.jpg"><img src="assets/grounding-novel-viewpoints/scene-b-roll90-right.jpg" alt="Same camera rolled by 90&deg; about its viewing axis: prediction for the monitor on the right." loading="lazy"></a><p class="panel-label">&ldquo;the monitor on the right&rdquo;</p></div></div>
+<figcaption><span class="label">Figure J3.</span> <b>Rolled by 90&deg;, the camera still separates the two monitors, though less clearly.</b>
+The workspace of Figure J2, queried from one position and viewing direction with an upright camera and with the camera rolled by 90&deg; about its optical axis, so that image left and right correspond to vertical directions in the scene. The two descriptions still select different monitors, closer together than in the upright view.</figcaption>
+</figure>
+</section>
+<section class="references" aria-labelledby="references"><h3 id="references">References</h3>
+<ol class="bib-list">
+<li id="bib-AlamaBHKQWHKS2025"><span class="bib-tag">[Alama et al., 2025]</span> <span class="bib-authors">Omar Alama, Avigyan Bhattacharya, Haoyang He, Seungchan Kim, Yuheng Qiu, Wenshan Wang, Cherie Ho, Nikhil Keetha, et al.</span> <span class="bib-title">RayFronts: Open-Set Semantic Ray Frontiers for Online Scene Understanding and Exploration.</span> <span class="bib-venue"><em>IROS</em>, 2025.</span></li>
+<li id="bib-AlamaJBKWS2026"><span class="bib-tag">[Alama et al., 2026]</span> <span class="bib-authors">Omar Alama, Darshil Jariwala, Avigyan Bhattacharya, Seungchan Kim, Wenshan Wang, and Sebastian Scherer.</span> <span class="bib-title">RADSeg: Unleashing Parameter and Compute Efficient Zero-Shot Open-Vocabulary Segmentation Using Agglomerative Models.</span> <span class="bib-venue"><em>CVPR Findings</em>, 2026.</span></li>
+<li id="bib-CarioGHDHSRAKHLMGKMGWSRAMXWZMHDVPLLKCDRSZF2026"><span class="bib-tag">[Carion et al., 2026]</span> <span class="bib-authors">Nicolas Carion, Laura Gustafson, Yuan-Ting Hu, Shoubhik Debnath, Ronghang Hu, Didac Suris, Chaitanya Ryali, Kalyan Vasudev Alwala, et al.</span> <span class="bib-title">SAM 3: Segment Anything with Concepts.</span> <span class="bib-venue"><em>ICLR</em>, 2026.</span></li>
+<li id="bib-ChenCN2020"><span class="bib-tag">[Chen et al., 2020]</span> <span class="bib-authors">Dave Zhenyu Chen, Angel X. Chang, and Matthias Nießner.</span> <span class="bib-title">ScanRefer: 3D Object Localization in RGB-D Scans using Natural Language.</span> <span class="bib-venue"><em>ECCV</em>, 2020.</span></li>
+<li id="bib-DaiCSHFN2017"><span class="bib-tag">[Dai et al., 2017]</span> <span class="bib-authors">Angela Dai, Angel X. Chang, Manolis Savva, Maciej Halber, Thomas Funkhouser, and Matthias Nießner.</span> <span class="bib-title">ScanNet: Richly-Annotated 3D Reconstructions of Indoor Scenes.</span> <span class="bib-venue"><em>CVPR</em>, 2017.</span></li>
+<li id="bib-JainSWAMSMF2025"><span class="bib-tag">[Jain et al., 2025]</span> <span class="bib-authors">Ayush Jain, Alexander Swerdlow, Yuzhou Wang, Sergio Arnaud, Ada Martin, Alexander Sax, Franziska Meier, and Katerina Fragkiadaki.</span> <span class="bib-title">Unifying 2D and 3D Vision-Language Understanding.</span> <span class="bib-venue"><em>ICML</em>, 2025.</span></li>
+<li id="bib-KoukoMGWMMSAMOGWWX2024"><span class="bib-tag">[Koukounas et al., 2024]</span> <span class="bib-authors">Andreas Koukounas, Georgios Mastrapas, Michael Günther, Bo Wang, Scott Martens, Isabelle Mohr, Saba Sturua, Mohammad Kalim Akram, et al.</span> <span class="bib-title">Jina CLIP: Your CLIP Model Is Also Your Text Retriever.</span> <span class="bib-venue"><em>Proceedings of ICML Workshops</em>, 2024.</span></li>
+<li id="bib-LiZCCWZ2026"><span class="bib-tag">[Li et al., 2026]</span> <span class="bib-authors">Haijie Li, Jiaxin Zhang, Dave Zhenyu Chen, Youyu Chen, Yanmin Wu, and Jian Zhang.</span> <span class="bib-title">CoordRefer: Coordinate-Aware 3D Visual Grounding from Multiview Images.</span> <span class="bib-venue"><em>arXiv:2608.05569</em>, 2026.</span></li>
+<li id="bib-LinJLF2026"><span class="bib-tag">[Lin et al., 2026]</span> <span class="bib-authors">Lucy Lin, Ayush Jain, Yifan Liu, and Katerina Fragkiadaki.</span> <span class="bib-title">Qwen-3D: A Generalist 3D Vision-Language Model for Spatial Understanding.</span> <span class="bib-venue"><em>ECCV</em>, 2026.</span></li>
+<li id="bib-QiZFWZ2026"><span class="bib-tag">[Qi et al., 2026]</span> <span class="bib-authors">Zhangyang Qi, Zhixiong Zhang, Ye Fang, Jiaqi Wang, and Hengshuang Zhao.</span> <span class="bib-title">GPT4Scene: Understand 3D Scenes from Videos with Vision-Language Models.</span> <span class="bib-venue"><em>ICLR</em>, 2026.</span></li>
+<li id="bib-SimeoVSBOJKSYRMHWWDMSRVTBCMJLB2025"><span class="bib-tag">[Siméoni et al., 2026]</span> <span class="bib-authors">Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, Federico Baldassarre, Maxime Oquab, Cijo Jose, Vasil Khalidov, Marc Szafraniec, et al.</span> <span class="bib-title">DINOv3.</span> <span class="bib-venue"><em>Transactions on Machine Learning Research</em>, 2026.</span></li>
+<li id="bib-StraubWM2019"><span class="bib-tag">[Straub et al., 2019]</span> <span class="bib-authors">Julian Straub, Thomas Whelan, Lingni Ma, Yufan Chen, Erik Wijmans, Simon Green, Jakob J. Engel, Raul Mur-Artal, et al.</span> <span class="bib-title">The Replica Dataset: A Digital Replica of Indoor Spaces.</span> <span class="bib-venue"><em>arXiv:1906.05797</em>, 2019.</span></li>
+<li id="bib-YeshwLND2023"><span class="bib-tag">[Yeshwanth et al., 2023]</span> <span class="bib-authors">Chandan Yeshwanth, Yueh-Cheng Liu, Matthias Nießner, and Angela Dai.</span> <span class="bib-title">ScanNet++: A High-Fidelity Dataset of 3D Indoor Scenes.</span> <span class="bib-venue"><em>ICCV</em>, 2023.</span></li>
+<li id="bib-ZhangCZXHMCYCHQXZ2025"><span class="bib-tag">[Zhang et al., 2025]</span> <span class="bib-authors">Jiahui Zhang, Yurui Chen, Yanpeng Zhou, Yueming Xu, Ze Huang, Jilin Mei, Junhui Chen, Yu-Jie Yuan, et al.</span> <span class="bib-title">From Flatland to Space: Teaching Vision-Language Models to Perceive and Reason in 3D.</span> <span class="bib-venue"><em>NeurIPS</em>, 2025.</span></li>
+<li id="bib-ZhangLKWC2026"><span class="bib-tag">[Zhang et al., 2026]</span> <span class="bib-authors">Jingdong Zhang, Xin Li, Jan Kautz, Wenping Wang, and Chris Choy.</span> <span class="bib-title">S4VY: Segment Anything in Feed-Forward 4D Visual Geometry.</span> <span class="bib-venue"><em>arXiv:2609.36875</em>, 2026.</span></li>
+<li id="bib-ZhangLTWL2026"><span class="bib-tag">[Zhang et al., 2026]</span> <span class="bib-authors">Chushan Zhang, Ruihan Lu, Jinguang Tong, Yikai Wang, and Hongdong Li.</span> <span class="bib-title">3D-IDE: 3D Implicit Depth Emergent.</span> <span class="bib-venue"><em>CVPR</em>, 2026.</span></li>
+<li id="bib-ZhengHW2025"><span class="bib-tag">[Zheng et al., 2025]</span> <span class="bib-authors">Duo Zheng, Shijia Huang, and Liwei Wang.</span> <span class="bib-title">Video-3D LLM: Learning Position-Aware Video Representation for 3D Scene Understanding.</span> <span class="bib-venue"><em>CVPR</em>, 2025.</span></li>
+<li id="bib-ZhengHLW2025"><span class="bib-tag">[Zheng et al., 2025]</span> <span class="bib-authors">Duo Zheng, Shijia Huang, Yanyang Li, and Liwei Wang.</span> <span class="bib-title">Learning from Videos for 3D World: Enhancing MLLMs with 3D Vision Geometry Priors.</span> <span class="bib-venue"><em>NeurIPS</em>, 2025.</span></li>
+<li id="bib-ZhuWZPL2025"><span class="bib-tag">[Zhu et al., 2025]</span> <span class="bib-authors">Chenming Zhu, Tai Wang, Wenwei Zhang, Jiangmiao Pang, and Xihui Liu.</span> <span class="bib-title">LLaVA-3D: A Simple yet Effective Pathway to Empowering LMMs with 3D Capabilities.</span> <span class="bib-venue"><em>ICCV</em>, 2025.</span></li>
+</ol></section>
+<nav class="pager" aria-label="Sections"><a class="prev" href="tracking.html"><span>Previous</span>I. 4D tracking</a><a class="next" href="robot-navigation.html"><span>Next</span>K. Robot navigation</a></nav>
+<footer class="reader-footer"><a href="../index.html"><img src="../images/memor.svg" width="102" height="19" alt="Memor home"></a><span>Copyright © 2026 Meta Platforms, Inc. and Carnegie Mellon University</span></footer>
+</main>
+</div>
+<script defer src="assets/supplement.js"></script>
+  <script defer src="assets/search.js" data-base=""></script>
+<script defer src="assets/reader.js"></script>
+</body>
+</html>

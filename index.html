@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f5ee">
+  <title>Memor: Scaling Flexible Memory Decoding for Spatial Intelligence</title>
+  <meta name="description" content="Memor builds one visual memory from photos or video. Explore 3D reconstruction, tracking, language grounding, navigation and novel view synthesis.">
+  <meta property="og:title" content="Memor: Scaling Flexible Memory Decoding for Spatial Intelligence">
+  <meta property="og:description" content="One visual memory for many spatial tasks. A research project from Meta and Carnegie Mellon University.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://facebookresearch.github.io/memor/images/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="Memor: Scaling Flexible Memory Decoding for Spatial Intelligence">
+  <meta name="citation_author" content="Nikhil Keetha">
+  <meta name="citation_author" content="Yuchen Zhang">
+  <meta name="citation_author" content="Johannes Schönberger">
+  <meta name="citation_author" content="Duncan Zauss">
+  <meta name="citation_author" content="Manuel Lopez-Antequera">
+  <meta name="citation_author" content="Mehar Khurana">
+  <meta name="citation_author" content="Darshil Jariwala">
+  <meta name="citation_author" content="Minsik Jeon">
+  <meta name="citation_author" content="Saksham Sharma">
+  <meta name="citation_author" content="Jay Karhade">
+  <meta name="citation_author" content="Omar Alama">
+  <meta name="citation_author" content="Lorenzo Bertoni">
+  <meta name="citation_author" content="Linfei Pan">
+  <meta name="citation_author" content="Kevin Sheridan">
+  <meta name="citation_author" content="Khiem Vuong">
+  <meta name="citation_author" content="Jensen Zhou">
+  <meta name="citation_author" content="Christian Richardt">
+  <meta name="citation_author" content="Peter Hedman">
+  <meta name="citation_author" content="Samuel Rota Bulò">
+  <meta name="citation_author" content="Shubham Tulsiani">
+  <meta name="citation_author" content="Sebastian Scherer">
+  <meta name="citation_author" content="Wenshan Wang">
+  <meta name="citation_author" content="Deva Ramanan">
+  <meta name="citation_author" content="Peter Kontschieder">
+  <link rel="canonical" href="https://facebookresearch.github.io/memor/">
+  <meta property="og:url" content="https://facebookresearch.github.io/memor/">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="style.css">
+  <script defer src="study.js"></script>
+  <script defer src="media.js"></script>
+  <link rel="stylesheet" href="chapters.css">
+  <link rel="stylesheet" href="route.css">
+  <link rel="stylesheet" href="credits.css">
+  <link rel="stylesheet" href="cuts.css">
+  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="mobile.css">
+  <script defer src="credits.js"></script>
+  <script defer src="main.js"></script>
+  <script defer src="cuts.js"></script>
+  <script defer src="supplement/assets/search-index.js"></script>
+  <script defer src="reader.js"></script>
+  <script defer src="mobile.js"></script>
+  <script defer src="presentation.js"></script>
+  <script defer fetchpriority="low" src="airport-live.js"></script>
+<link rel="stylesheet" href="typography.css">
+  <link rel="stylesheet" href="results.css">
+  <link rel="stylesheet" href="inline-supplement.css">
+  <script defer src="inline-supplement.js"></script>
+<link rel="icon" href="images/memor.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="images/memor-touch.png">
+<link rel="stylesheet" href="header.css">
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="reported" viewBox="0 0 20 20"><path stroke-width="2.4" d="m3.6 10.5 4.2 4.3L16.8 5"/></symbol>
+    <symbol id="not-reported" viewBox="0 0 20 20"><path d="m5.5 5.5 9 9m0-9-9 9"/></symbol>
+    <symbol id="partial" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path stroke="none" fill="currentColor" d="M10 3.5a6.5 6.5 0 0 1 0 13Z"/></symbol>
+    <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></symbol>
+    <symbol id="triangle" viewBox="0 0 32 32"><path stroke="none" fill="currentColor" d="M7 4.55a2 2 0 0 1 3-1.73l19 11.46a2 2 0 0 1 0 3.44l-19 11.46a2 2 0 0 1-3-1.73z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></symbol>
+  </svg>
+  <a class="skip" href="#overview">Skip to overview</a>
+  <header class="bar">
+    <div class="wrap navrow">
+      <a class="home" href="#top" aria-label="Memor home"><img src="images/icon.svg" width="28" height="28" alt=""></a>
+      <button class="contents-toggle" aria-controls="guide" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h16"/></svg><span>Contents</span></button>
+      <div class="quick"><a href="#memory">Explore in 3D</a><a href="#method">Method</a><a href="#films">Tasks</a><a href="#scaling">Results &amp; scaling</a><a href="#quest">Demo</a><a href="#memeor">Memeor</a></div>
+      <div class="resources">
+        <button class="search-open" aria-label="Search the site" aria-controls="guide"><svg><use href="#magnify"/></svg><span>Search</span></button>
+        <a class="supplement-link" href="#supplement">Supplement</a>
+        <a class="project-link" href="https://github.com/facebookresearch/memor" target="_blank" rel="noopener">Code</a>
+        <a class="project-link" href="https://huggingface.co/facebook/memor" target="_blank" rel="noopener">Weights</a>
+        <a class="solid" href="assets/memor_paper.pdf" target="_blank" rel="noopener"><span class="long-read">Read paper</span><span class="short-read">Paper</span> <svg><use href="#out"/></svg></a>
+      </div>
+    </div>
+    <div class="pace" aria-hidden="true"></div>
+  </header>
+  <button tabindex="-1" class="curtain" aria-label="Close contents" hidden></button>
+  <aside id="guide" aria-label="Table of contents">
+    <div class="guide-head"><label class="lookup"><svg aria-hidden="true"><use href="#magnify"/></svg><input type="search" id="lookup" autocomplete="off" placeholder="Search Memor" aria-label="Search the project and supplement" aria-controls="hits"><kbd>/</kbd></label></div>
+    <div class="guide-scroll">
+      <div id="hits" hidden><p role="status" class="mono"></p><div></div></div>
+      <div class="guide-list" id="sections"><p class="mono">On this page</p><a href="#overview" class="lead">Overview</a><a href="#memory" class="lead">Explore in 3D</a><a href="#method" class="lead">How Memor works</a><a href="#table-one" class="sub table-link">Table 1 · Capabilities</a><a href="#films" class="lead">Tasks</a><a href="#geometry" class="sub"><b>01</b>Reconstruction</a><a href="#tracking" class="sub"><b>02</b>4D tracking</a><a href="#grounding" class="sub"><b>03</b>Language</a><a href="#views" class="sub"><b>04</b>View synthesis</a><a href="#navigation" class="sub"><b>05</b>Navigation</a><a href="#humanoids" class="sub"><b>06</b>Locomotion &amp; object tracking</a><a href="#scaling" class="lead">Results and scaling</a><a href="#quest" class="lead">Demo</a><a href="#memeor" class="lead">Memeor</a><a href="#supplement" class="lead">Supplement</a><details class="rail-more"><summary>Research chapters</summary><a href="supplement/pretraining-recipe.html">A. Pretraining recipe</a><a href="supplement/data-overview.html">B. Data overview</a><a href="supplement/modeling-ablations.html">C. Modeling ablations</a><a href="supplement/architecture-comparisons.html">D. Architecture comparisons</a><a href="supplement/scaling-studies.html">E. Scaling studies</a><a href="supplement/benchmark-breakdowns.html">F. Benchmark breakdowns</a><a href="supplement/online-memory.html">G. Online memory</a><a href="supplement/learned-world-frame.html">H. Learned world frame</a><a href="supplement/tracking.html">I. 4D tracking</a><a href="supplement/language-grounding.html">J. 3D language grounding</a><a href="supplement/robot-navigation.html">K. Robot navigation</a><a href="supplement/view-synthesis.html">L. View synthesis</a><a href="supplement/limitations.html">M. Limitations</a><a href="supplement/extended-related-work.html">N. Extended related work</a><a href="beyond.html">Beyond the main tasks</a><a href="supplement/smerf.html">SMERF demos</a></details></div>
+    </div>
+  </aside>
+  <main>
+    <section id="overview" aria-labelledby="title">
+      <div class="wrap mast">
+        <h1 id="title"><img class="wordmark" src="images/memor.svg" width="608" height="111" alt="Memor"><span class="sr">: </span><span>Scaling Flexible Memory Decoding<br>  for Spatial Intelligence</span></h1>
+        <div class="byline">
+          <div class="people" id="people"><a href="https://nik-v9.github.io/" target="_blank" rel="noopener" data-credit="leads" aria-label="Nikhil Keetha, Meta and Carnegie Mellon University" aria-describedby="role-leads">Nikhil Keetha<sup>1,2</sup><span class="credit-mark" aria-hidden="true">*</span></a>
+          <a href="https://infinity1096.github.io/" target="_blank" rel="noopener" data-credit="leads" aria-label="Yuchen Zhang, Meta and Carnegie Mellon University" aria-describedby="role-leads">Yuchen Zhang<sup>1,2</sup><span class="credit-mark" aria-hidden="true">*</span></a>
+          <a href="https://demuc.de/" target="_blank" rel="noopener" data-credit="training" aria-label="Johannes Schönberger, Meta" aria-describedby="role-training">Johannes Schönberger<sup>1</sup><span class="credit-mark" aria-hidden="true">†</span></a>
+          <a href="https://www.linkedin.com/in/duncan-zauss/" target="_blank" rel="noopener" data-credit="training" aria-label="Duncan Zauss, Meta" aria-describedby="role-training">Duncan Zauss<sup>1</sup><span class="credit-mark" aria-hidden="true">†</span></a>
+          <a href="https://m.lopezantequera.com/" target="_blank" rel="noopener" data-credit="training" aria-label="Manuel Lopez-Antequera, Meta" aria-describedby="role-training">Manuel Lopez-Antequera<sup>1</sup><span class="credit-mark" aria-hidden="true">†</span></a>
+          <a href="https://meharkhurana03.github.io/" target="_blank" rel="noopener" data-credit="post" aria-label="Mehar Khurana, Carnegie Mellon University" aria-describedby="role-post">Mehar Khurana<sup>2</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <a href="https://www.linkedin.com/in/darshil-jariwala/" target="_blank" rel="noopener" data-credit="post" aria-label="Darshil Jariwala, Carnegie Mellon University" aria-describedby="role-post">Darshil Jariwala<sup>2</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <a href="https://msjeon.me/" target="_blank" rel="noopener" data-credit="post" aria-label="Minsik Jeon, Carnegie Mellon University" aria-describedby="role-post">Minsik Jeon<sup>2</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <a href="https://thelowesttype.github.io/" target="_blank" rel="noopener" data-credit="post" aria-label="Saksham Sharma, Carnegie Mellon University" aria-describedby="role-post">Saksham Sharma<sup>2</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <a href="https://jaykarhade.github.io/" target="_blank" rel="noopener" data-credit="post" aria-label="Jay Karhade, Carnegie Mellon University" aria-describedby="role-post">Jay Karhade<sup>2</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <a href="https://oasisartisan.github.io/" target="_blank" rel="noopener" data-credit="post" aria-label="Omar Alama, Carnegie Mellon University" aria-describedby="role-post">Omar Alama<sup>2</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <a href="https://scholar.google.com/citations?user=f-4YHeMAAAAJ" target="_blank" rel="noopener" data-credit="post" aria-label="Lorenzo Bertoni, Meta" aria-describedby="role-post">Lorenzo Bertoni<sup>1</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <a href="https://lpanaf.github.io/" target="_blank" rel="noopener" data-credit="post" aria-label="Linfei Pan, Meta" aria-describedby="role-post">Linfei Pan<sup>1</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <a href="https://www.linkedin.com/in/kevin-sheridan-7552b9106/" target="_blank" rel="noopener" data-credit="post" aria-label="Kevin Sheridan, Meta" aria-describedby="role-post">Kevin Sheridan<sup>1</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <span class="author-pair"><a href="https://kvuong2711.github.io/" target="_blank" rel="noopener" data-credit="post" aria-label="Khiem Vuong, Meta and Carnegie Mellon University" aria-describedby="role-post">Khiem Vuong<sup>1,2</sup><span class="credit-mark" aria-hidden="true">‡</span></a>
+          <a href="https://jensenzhou.com/research/" target="_blank" rel="noopener" data-credit="post" aria-label="Jensen Zhou, Meta" aria-describedby="role-post">Jensen Zhou<sup>1</sup><span class="credit-mark" aria-hidden="true">‡</span></a></span>
+          <span class="advisor-rows"><a href="https://richardt.name/" target="_blank" rel="noopener" data-credit="advising" aria-label="Christian Richardt, Meta" aria-describedby="role-advising">Christian Richardt<sup>1</sup><span class="credit-mark" aria-hidden="true">§</span></a>
+          <a href="https://phogzone.com/" target="_blank" rel="noopener" data-credit="advising" aria-label="Peter Hedman, Meta" aria-describedby="role-advising">Peter Hedman<sup>1</sup><span class="credit-mark" aria-hidden="true">§</span></a>
+          <a href="https://scholar.google.com/citations?user=484sccEAAAAJ" target="_blank" rel="noopener" data-credit="advising" aria-label="Samuel Rota Bulò, Meta" aria-describedby="role-advising">Samuel Rota Bulò<sup>1</sup><span class="credit-mark" aria-hidden="true">§</span></a>
+          <a href="https://shubhtuls.github.io/" target="_blank" rel="noopener" data-credit="advising" aria-label="Shubham Tulsiani, Carnegie Mellon University" aria-describedby="role-advising">Shubham Tulsiani<sup>2</sup><span class="credit-mark" aria-hidden="true">§</span></a>
+          <a href="https://theairlab.org/team/sebastian/" target="_blank" rel="noopener" data-credit="advising" aria-label="Sebastian Scherer, Carnegie Mellon University" aria-describedby="role-advising">Sebastian Scherer<sup>2</sup><span class="credit-mark" aria-hidden="true">§</span></a>
+          <a href="https://theairlab.org/team/wenshan/" target="_blank" rel="noopener" data-credit="advising" aria-label="Wenshan Wang, Carnegie Mellon University" aria-describedby="role-advising">Wenshan Wang<sup>2</sup><span class="credit-mark" aria-hidden="true">§</span></a>
+          <a href="https://www.cs.cmu.edu/~deva/" target="_blank" rel="noopener" data-credit="advising" aria-label="Deva Ramanan, Carnegie Mellon University" aria-describedby="role-advising">Deva Ramanan<sup>2</sup><span class="credit-mark" aria-hidden="true">§</span></a>
+          <a href="https://scholar.google.com/citations?user=CxbDDRMAAAAJ" target="_blank" rel="noopener" data-credit="advising" aria-label="Peter Kontschieder, Meta" aria-describedby="role-advising">Peter Kontschieder<sup>1</sup><span class="credit-mark" aria-hidden="true">§</span></a></span></div>
+          <div class="affiliations"><span><sup>1</sup> Meta</span><span><sup>2</sup> Carnegie Mellon University</span>
+            <div class="credit-links">
+              <button type="button" id="credits">Contributions <span>+</span></button>
+              <button type="button" id="memes" aria-haspopup="dialog" aria-controls="people-dialog">Memes <span>+</span></button>
+            </div>
+          </div>
+          <div class="roles-line" role="group" aria-label="Contributions by role"><button type="button" data-credit="leads" aria-haspopup="dialog" aria-controls="people-dialog"><span class="credit-mark" aria-hidden="true">*</span><span id="role-leads">Co-Leads</span></button>
+<button type="button" data-credit="training" aria-haspopup="dialog" aria-controls="people-dialog"><span class="credit-mark" aria-hidden="true">†</span><span id="role-training">Core Training, Benchmarking &amp; Data Infra</span></button>
+<button type="button" data-credit="post" aria-haspopup="dialog" aria-controls="people-dialog"><span class="credit-mark" aria-hidden="true">‡</span><span id="role-post">Core Post-Training</span></button>
+<button type="button" data-credit="advising" aria-haspopup="dialog" aria-controls="people-dialog"><span class="credit-mark" aria-hidden="true">§</span><span id="role-advising">Advising &amp; Funding</span></button></div>
+        </div>
+      </div>
+      <div class="cinema wrap">
+        <a href="films/overview.mp4" class="eye" aria-controls="overview-film" aria-label="Play Memor overview, 2 minutes 8 seconds">
+          <img src="images/overview.webp" alt="An amber iris formed from hundreds of photographs" width="1920" height="1080" fetchpriority="high">
+          <video class="blink" aria-hidden="true" muted playsinline preload="none" poster="images/overview.webp"></video>
+          <span class="pupil"><svg><use href="#triangle"/></svg></span>
+          <span class="watch">Watch overview <span class="mono">02:08</span></span>
+        </a>
+        <div class="inline-overview" hidden>
+          <video id="overview-film" controls playsinline preload="none" aria-label="Memor overview" poster="images/overview.webp"></video>
+          <div class="inline-controls"><span class="inline-status" role="status"></span>
+            <a id="teaser-result" href="#results"><span>Compare 6B results</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a id="overview-hd" href="films/overview.mp4" target="_blank" rel="noopener" hidden>Open HD <svg><use href="#out"/></svg></a>
+            <button type="button" id="overview-full" aria-label="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span class="full-word">Fullscreen</span></button>
+          </div>
+        </div>
+        <template id="overview-captions">WEBVTT
+
+00:00:00.200 --&gt; 00:00:03.720
+[Music builds under soft shutter clicks.]
+
+00:00:04.270 --&gt; 00:00:06.700
+[Deep musical accent, then a sustained chord.]
+
+00:00:07.400 --&gt; 00:00:08.550
+[A rush of air.]
+
+00:00:13.130 --&gt; 00:00:15.650
+[A soft flutter spreads across the music.]
+
+00:00:30.860 --&gt; 00:00:32.310
+[Wheels land on a low beat.]
+
+00:00:32.770 --&gt; 00:00:35.650
+[The music draws back, then swells.]
+
+00:00:46.350 --&gt; 00:00:49.420
+[Two notes, first to the right, then the left.]
+
+00:00:50.560 --&gt; 00:00:52.340
+[The low pulse drops away and returns.]
+
+00:01:04.210 --&gt; 00:01:06.650
+[Air swells into a shutter click.]
+
+00:01:16.060 --&gt; 00:01:21.970
+[Five low beats build with the curves.]
+
+00:01:24.700 --&gt; 00:01:25.740
+[Near silence. A click, then a rush of air.]
+
+00:01:25.750 --&gt; 00:01:28.950
+[The music surges back.]
+
+00:01:44.640 --&gt; 00:01:46.470
+[Headset chimes.]
+
+00:01:50.430 --&gt; 00:01:52.610
+[Running footsteps under the music.]
+
+00:02:00.060 --&gt; 00:02:02.230
+[A flutter narrows to a single accent.]
+
+00:02:03.200 --&gt; 00:02:04.500
+[A bright chime.]
+
+00:02:05.000 --&gt; 00:02:07.870
+[Music fades out.]
+</template>
+      </div>
+    </section>
+    <section id="memory" class="dark" aria-labelledby="memory-title">
+      <div class="wrap block">
+        <div class="intro">
+          <div><p class="eyebrow">Explore in 3D</p><h2 id="memory-title">One walk.<br> One visual memory.</h2></div>
+          <p class="bodycopy">From a 34-second walk, Memor reconstructs the airport, tracks three travelers and finds a sign. Follow the orange camera path out, then the green route back. To reach the sign, Memor chains six plans, using rendered views to replan along the way.</p>
+        </div>
+        <figure class="airport-demo">
+          <div class="workbench">
+            <div id="scene">
+              <div class="cloud-status" role="status"><span>Preparing 3D points…</span><noscript>Enable JavaScript for the interactive 3D scene.</noscript></div>
+              <canvas id="airport" tabindex="0" hidden aria-label="Airport point cloud. Drag to orbit, Shift-drag to pan, pinch or use plus and minus to zoom. Arrow keys rotate. Home resets. Click the camera path to jump to a frame."></canvas>
+              <div class="live-tools" hidden>
+                <span class="orbit-hint">Drag to orbit<span> · Shift-drag to pan</span></span>
+                <button class="widen" aria-label="Expand 3D viewer" title="Expand 3D viewer"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+                <div class="viewfinder"><canvas width="240" height="135" id="input-view" aria-label="Input frame from the airport walk"></canvas><span class="input-index"></span></div>
+              </div>
+            </div>
+            <div class="filmstrip" hidden>
+              <button class="motion" aria-label="Play walk"><svg><use href="#triangle"/></svg></button>
+              <span class="timeline-kind">Walk</span>
+              <input id="frame" type="range" min="0" max="204" value="0" step="1" aria-label="Airport frame">
+              <span class="timecode"></span>
+            </div>
+          <div class="airport-bar" hidden>
+            <div class="layers" role="group" aria-label="Select airport predictions">
+              <button aria-pressed="true" data-layer="all">Together</button>
+              <button aria-pressed="false" data-layer="camera">Reconstruction</button>
+              <button aria-pressed="false" data-layer="track">Tracking</button>
+              <button aria-pressed="false" data-layer="sign">Grounding</button>
+              <button aria-pressed="false" data-layer="path">Navigation</button>
+            </div>
+            <div class="tools">
+              <button class="clean" aria-pressed="false">Points only</button>
+              <button data-zoom="out" aria-label="Zoom out of airport">−</button>
+              <button data-zoom="in" aria-label="Zoom into airport">+</button>
+              <button class="restore">Reset</button>
+            </div>
+          </div>
+          </div>
+          <figcaption>
+            <p id="explain" aria-live="polite">Select a label to fly closer. Click the orange camera path or scrub through the walk to see the corresponding input frame.</p>
+            <a class="input-film" href="films/airport.mp4" data-film="airport" aria-controls="walk-film"><img width="72" height="41" src="images/airport.jpg" loading="lazy" alt="">Watch input <svg><use href="#triangle"/></svg></a>
+          </figcaption>
+          <div class="in-place input-player" id="walk-film" hidden>
+            <video controls playsinline preload="none" aria-label="Airport input walk, 205 frames" poster="images/airport.jpg"></video>
+            <div class="video-tools"><span role="status"></span><a href="films/airport.mp4" data-original hidden>Open original</a><button type="button" data-hide-film>Hide input <svg><use href="#close"/></svg></button></div>
+          </div>
+          <span class="source">SA-V · sav_012533 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span>
+        </figure>
+      </div>
+    </section>
+    <section id="method" class="wrap block" aria-labelledby="method-title">
+      <div class="method-split">
+        <div><p class="eyebrow">Method</p><h2 id="method-title">How Memor works</h2>
+          <p class="bodycopy">Memor can process a set of photos all at once or take in a video as it arrives. The same backbone turns either input into a collection of memory tokens.</p>
+          <p class="bodycopy">A query can be a phrase, a 3D point, a camera ray, a learnable embedding, a set of image patches, or noisy tokens for generative planning and view synthesis. Decoders can process thousands of queries in parallel or let them interact as a set. Each task draws on the same memory.</p>
+          <a class="more-paper" href="assets/memor_paper.pdf" target="_blank" rel="noopener">Read Section 3 of the paper <svg><use href="#out"/></svg></a>
+        </div>
+        <figure class="diagram"><img src="images/figure-2.webp" width="1666" height="812" loading="lazy" draggable="false" alt="Input views pass through an image encoder and memory transformer. Task-specific queries read the same unordered tokens via cross-attention, independently or as a set."><figcaption>Figure 2 &nbsp; / &nbsp; Flexible memory encoding and decoding</figcaption></figure>
+      </div>
+      <details id="table-one"><summary><span class="mono">Table 1</span><span>Which capabilities share a frozen memory?</span><span class="matrix-trigger"><span class="matrix-show">Compare models</span><span class="matrix-hide">Hide comparison</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></span></summary>
+        <div class="matrix-controls" role="group" aria-label="Table 1 columns"><button data-columns="tasks" aria-pressed="true">Capabilities</button><button data-columns="memory" aria-pressed="false">Scene memory</button></div>
+        <div class="compare-table" tabindex="0" role="region" aria-label="Scroll to compare capabilities"><table><caption class="sr">Model capabilities and memory modes, from Table 1 of the paper</caption><thead><tr><th rowspan="2" scope="col">Model</th><th colspan="5" scope="colgroup">Capabilities</th><th colspan="3" scope="colgroup">Scene memory</th></tr><tr><th>Pose &amp; geometry</th><th>4D tracking</th><th>3D grounding</th><th>Embodiment</th><th>Novel view synthesis</th><th>Offline</th><th>Online</th><th>Frozen</th></tr></thead><tbody><tr class="category"><th scope="rowgroup" colspan="9">Video and 2D pretraining</th></tr><tr><th scope="row">SAM 3 <small class="ref-no">[21]</small></th><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="p"><span aria-hidden="true"><svg aria-hidden="true"><use href="#partial"/></svg></span><span class="sr">Partial</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td></tr><tr><th scope="row">GenCeption <small class="ref-no">[181]</small></th><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="p"><span aria-hidden="true"><svg aria-hidden="true"><use href="#partial"/></svg></span><span class="sr">Partial</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td></tr><tr class="category"><th scope="rowgroup" colspan="9">Vision-language pretraining</th></tr><tr><th scope="row">3D VLMs <small class="ref-no">[74, 106, 176, 230]</small></th><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td></tr><tr><th scope="row">VLAs <small class="ref-no">[22, 35, 58, 61, 103, 127, 234]</small></th><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="p"><span aria-hidden="true"><svg aria-hidden="true"><use href="#partial"/></svg></span><span class="sr">Partial</span></td><td data-state="p"><span aria-hidden="true"><svg aria-hidden="true"><use href="#partial"/></svg></span><span class="sr">Partial</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td></tr><tr class="category"><th scope="rowgroup" colspan="9">Pose and geometry pretraining</th></tr><tr><th scope="row">LingBot-Map <small class="ref-no">[26]</small></th><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td></tr><tr><th scope="row">MUSt3R <small class="ref-no">[17]</small></th><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td></tr><tr><th scope="row">VGGT-Ω <small class="ref-no">[179]</small></th><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="p"><span aria-hidden="true"><svg aria-hidden="true"><use href="#partial"/></svg></span><span class="sr">Partial</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="p"><span aria-hidden="true"><svg aria-hidden="true"><use href="#partial"/></svg></span><span class="sr">Partial</span></td></tr><tr><th scope="row">NVS models <small class="ref-no">[62, 97, 161]</small></th><td data-state="p"><span aria-hidden="true"><svg aria-hidden="true"><use href="#partial"/></svg></span><span class="sr">Partial</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td></tr><tr><th scope="row">D4RT <small class="ref-no">[214]</small></th><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td><td data-state="0"><span aria-hidden="true"><svg aria-hidden="true"><use href="#not-reported"/></svg></span><span class="sr">Not reported</span></td></tr><tr><th scope="row">Memor</th><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td><td data-state="1"><span aria-hidden="true"><svg aria-hidden="true"><use href="#reported"/></svg></span><span class="sr">Reported</span></td></tr></tbody></table></div>
+        <p><svg aria-hidden="true"><use href="#reported"/></svg> Reported &nbsp; <svg aria-hidden="true"><use href="#partial"/></svg> Partial &nbsp; <svg aria-hidden="true"><use href="#not-reported"/></svg> Not reported. Partial means 2D-only grounding, 4D point forecasting rather than tracking, a geometry backbone fine-tuned for view synthesis, or frozen features used only for a vision-language-action model. Frozen means downstream tasks read the memory without fine-tuning it. This table compares reported capabilities, not scores. Reference numbers follow the paper.</p>
+      </details>
+    </section>
+    <section id="films" class="wrap block">
+      <div class="intro">
+        <div><p class="eyebrow">Tasks</p><h2>What can geometry<br> teach a model?</h2></div>
+        <p class="bodycopy">We pre-trained Memor to reconstruct camera and scene geometry using a flexible encoder–decoder architecture. This shared foundation scales across spatial intelligence tasks: the backbone stays frozen, and each decoder asks a different question of the same visual memory.</p>
+      </div>
+      <div class="directory" aria-label="Task index" role="navigation"><a href="#geometry">Reconstruction</a><a href="#tracking">4D tracking</a><a href="#grounding">Language</a><a href="#views">View synthesis</a><a href="#navigation">Navigation</a><a href="#humanoids">Locomotion &amp; object tracking</a></div>
+<article class="story" id="geometry" aria-labelledby="title-geometry">
+          <div class="story-copy">
+            <p class="eyebrow">3D reconstruction</p>
+            <h3 id="title-geometry">Reconstructing a scene</h3>
+            <p class="bodycopy">Give Memor a set of photos and it estimates where the cameras were and where each pixel lies in 3D. The same weights also work on a stream. As new views arrive, Memor can revisit an earlier estimate of where a photo was taken.</p>
+            
+          </div>
+          <div class="story-media"><div class="variants" role="group" aria-label="Choose a Reconstruction film"><button data-clip="recon" aria-pressed="true" aria-controls="clip-recon">All views at once (offline)</button><button data-clip="online" aria-pressed="false" aria-controls="clip-online">As views arrive (online)</button></div><div id="clip-recon" class="still-frame">
+              <a href="films/recon.mp4" data-movie="recon" class="frame" aria-label="Play All views at once (offline), 1:12">
+                <img loading="lazy" decoding="async" src="images/recon.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">1:12</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="All views at once (offline)" hidden></video>
+              <a class="failed-clip" hidden href="films/recon.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/recon.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              
+            </div><div id="clip-online" class="still-frame" hidden>
+              <a href="films/online.mp4" data-movie="online" class="frame" aria-label="Play As views arrive (online), 1:27">
+                <img loading="lazy" decoding="async" src="images/online.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">1:27</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="As views arrive (online)" hidden></video>
+              <a class="failed-clip" hidden href="films/online.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/online.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              
+            </div></div>
+          
+          <div class="film-cuts" role="group" data-for="recon" aria-label="Offline reconstruction film chapters">
+            <p class="mono">Jump to a chapter</p>
+            <div class="cut-list"><button type="button" id="recon-from-skyline-to-street" data-cut="0" aria-controls="clip-recon">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+                  <span class="cut-title">From skyline to street</span>
+                  <span class="cut-context">The camera dives past glass towers, then reveals a 3D map.</span>
+                </button><button type="button" id="recon-kitchen-from-above" data-cut="13.5" aria-controls="clip-recon">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:13.5</span>
+                  <span class="cut-title">Kitchen from above</span>
+                  <span class="cut-context">Watch hands move between bowls beside the stove.</span>
+                </button><button type="button" id="recon-robot-arm-in-motion" data-cut="17.7667" aria-controls="clip-recon">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:17.8</span>
+                  <span class="cut-title">Robot arm in motion</span>
+                  <span class="cut-context">The view swings around a white robot arm as it reaches down.</span>
+                </button><button type="button" id="recon-rooms-fit-together" data-cut="23.3667" aria-controls="clip-recon">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:23.4</span>
+                  <span class="cut-title">Rooms fit together</span>
+                  <span class="cut-context">A living room, bedroom and study join into one 3D apartment.</span>
+                </button><button type="button" id="recon-from-fountain-to-square" data-cut="32.5333" aria-controls="clip-recon">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:32.5</span>
+                  <span class="cut-title">From fountain to square</span>
+                  <span class="cut-context">Pull back from the fountain to see the steps and streets.</span>
+                </button><button type="button" id="recon-offline-and-online-maps" data-cut="50" aria-controls="clip-recon">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:50</span>
+                  <span class="cut-title">Offline and online maps</span>
+                  <span class="cut-context">Compare the full street map with one built a view at a time.</span>
+                </button></div>
+          </div>
+          <div class="film-cuts" role="group" data-for="online" aria-label="Online reconstruction film chapters" hidden>
+            <p class="mono">Jump to a chapter</p>
+            <div class="cut-list"><button type="button" id="online-one-walk-two-maps" data-cut="0" aria-controls="clip-online">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+                  <span class="cut-title">One walk, two maps</span>
+                  <span class="cut-context">Compare all 160 street photos at once with one at a time.</span>
+                </button><button type="button" id="online-locate-the-photo" data-cut="18.4333" aria-controls="clip-online">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:18.4</span>
+                  <span class="cut-title">Locate the photo</span>
+                  <span class="cut-context">See where the photo of parked cars lands on the map.</span>
+                </button><button type="button" id="online-revising-the-camera-position" data-cut="30.1" aria-controls="clip-online">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:30.1</span>
+                  <span class="cut-title">Revising the camera position</span>
+                  <span class="cut-context">Watch the orange marker move closer to the blue target.</span>
+                </button><button type="button" id="online-changing-the-group-size" data-cut="45.5" aria-controls="clip-online">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:45.5</span>
+                  <span class="cut-title">Changing the group size</span>
+                  <span class="cut-context">The map grows in groups of 5, 32 and 11 photos.</span>
+                </button><button type="button" id="online-one-versus-32-photos" data-cut="55.5" aria-controls="clip-online">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:55.5</span>
+                  <span class="cut-title">One versus 32 photos</span>
+                  <span class="cut-context">Compare the two orange paths as they turn the corner.</span>
+                </button><button type="button" id="online-three-final-maps" data-cut="75" aria-controls="clip-online">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:15</span>
+                  <span class="cut-title">Three final maps</span>
+                  <span class="cut-context">Compare the position errors shown under the three maps.</span>
+                </button></div>
+          </div>
+        </article>
+<article class="story" id="tracking" aria-labelledby="title-tracking">
+          <div class="story-copy">
+            <p class="eyebrow">4D tracking</p>
+            <h3 id="title-tracking">Following a point through time</h3>
+            <p class="bodycopy">A camera moves past a skater. Which motion belongs to the camera, and which to the skater? Pick a point in one frame and Memor follows it in 3D, in the same coordinate system as the scene.</p>
+            
+          </div>
+          <div class="story-media"><div id="clip-tracking" class="still-frame">
+              <a href="films/tracking.mp4" data-movie="tracking" class="frame" aria-label="Play 4D point tracking, 0:52">
+                <img loading="lazy" decoding="async" src="images/tracking.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">0:52</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="4D point tracking" hidden></video>
+              <a class="failed-clip" hidden href="films/tracking.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/tracking.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              
+            </div></div>
+          
+          <div class="film-cuts" role="group" data-for="tracking" aria-label="4D tracking film chapters">
+            <p class="mono">Jump to a chapter</p>
+            <div class="cut-list"><button type="button" id="tracking-around-the-skater" data-cut="0" aria-controls="clip-tracking">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+                  <span class="cut-title">Around the skater</span>
+                  <span class="cut-context">The viewpoint shifts as a skater jumps in front of a mural.</span>
+                </button><button type="button" id="tracking-trace-the-jump" data-cut="10" aria-controls="clip-tracking">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:10</span>
+                  <span class="cut-title">Trace the jump</span>
+                  <span class="cut-context">Colored trails connect the skater’s positions in midair.</span>
+                </button><button type="button" id="tracking-trains-fish-and-more" data-cut="24" aria-controls="clip-tracking">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:24</span>
+                  <span class="cut-title">Trains, fish and more</span>
+                  <span class="cut-context">Follow the colored trails on a model train and swimming fish.</span>
+                </button><button type="button" id="tracking-tracking-a-robot-arm" data-cut="34" aria-controls="clip-tracking">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:34</span>
+                  <span class="cut-title">Tracking a robot arm</span>
+                  <span class="cut-context">Compare the full clip with tracking one frame at a time.</span>
+                </button><button type="button" id="tracking-folding-a-shirt" data-cut="46" aria-controls="clip-tracking">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:46</span>
+                  <span class="cut-title">Folding a shirt</span>
+                  <span class="cut-context">Colored trails follow two robotic hands folding blue sleeves.</span>
+                </button></div>
+          </div>
+        </article>
+<article class="story" id="grounding" aria-labelledby="title-grounding">
+          <div class="story-copy">
+            <p class="eyebrow">3D language grounding</p>
+            <h3 id="title-grounding">Query the reconstructed world with language</h3>
+            <p class="bodycopy">Memor highlights the 3D points that match a phrase. A viewpoint is optional: “the forklifts” picks out both. Add “on my right” and move to the other side of the yard. Now the same words pick out a different forklift.</p>
+            <div class="views-demo" role="group" aria-label="Compare forklift queries in the film"><span class="mono">Compare the answers</span><button data-still="93.3">Both forklifts</button><button data-still="96">On my right</button><button data-still="102">Other side</button></div>
+          </div>
+          <div class="story-media"><div id="clip-grounding" class="still-frame">
+              <a href="films/grounding.mp4" data-movie="grounding" class="frame" aria-label="Play 3D language grounding, 3:00">
+                <img loading="lazy" decoding="async" src="images/grounding.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">3:00</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="3D language grounding" hidden></video>
+              <a class="failed-clip" hidden href="films/grounding.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/grounding.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              
+            </div></div>
+          <div class="film-cuts" role="group" aria-label="3D language grounding film chapters">
+        <p class="mono">Jump to a chapter</p>
+        <div class="cut-list"><button type="button" id="grounding-chairs" data-cut="0" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+          <span class="cut-title">Three viewpoints</span>
+          <span class="cut-context">Which chair is directly in front of me?</span>
+        </button><button type="button" id="grounding-relations" data-cut="21" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:21</span>
+          <span class="cut-title">Spatial relations</span>
+          <span class="cut-context">Find the refrigerator under the TV.</span>
+        </button><button type="button" id="grounding-garden" data-cut="37.5" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:37.5</span>
+          <span class="cut-title">Back in the garden</span>
+          <span class="cut-context">Find the table under the umbrella.</span>
+        </button><button type="button" id="grounding-rotation" data-cut="45.5" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:45.5</span>
+          <span class="cut-title">Turning in place</span>
+          <span class="cut-context">A different chair comes into view.</span>
+        </button><button type="button" id="grounding-rooms" data-cut="53.5" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:53.5</span>
+          <span class="cut-title">Two rooms, two sofas</span>
+          <span class="cut-context">Use the guitars to identify a sofa.</span>
+        </button><button type="button" id="grounding-affordance" data-cut="72" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:12</span>
+          <span class="cut-title">Affordance</span>
+          <span class="cut-context">“Where could I sleep?” picks out a bed.</span>
+        </button><button type="button" id="grounding-distance" data-cut="75.5" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:15.5</span>
+          <span class="cut-title">Near and far</span>
+          <span class="cut-context">Which statue is closest to the viewer?</span>
+        </button><button type="button" id="grounding-forklifts" data-cut="91" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:31</span>
+          <span class="cut-title">The forklift yard</span>
+          <span class="cut-context">Cross the yard and watch “right” switch.</span>
+        </button><button type="button" id="grounding-shadow" data-cut="103.5" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:43.5</span>
+          <span class="cut-title">A dog and its shadow</span>
+          <span class="cut-context">Follow the highlight onto the grass.</span>
+        </button><button type="button" id="grounding-order" data-cut="115" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:55</span>
+          <span class="cut-title">Window order</span>
+          <span class="cut-context">Pick out the second window in the row.</span>
+        </button><button type="button" id="grounding-pavilion" data-cut="129" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>2:09</span>
+          <span class="cut-title">Parts of a pavilion</span>
+          <span class="cut-context">Move from the curved roof to the steps.</span>
+        </button><button type="button" id="grounding-bridge" data-cut="136" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>2:16</span>
+          <span class="cut-title">Bridge railings</span>
+          <span class="cut-context">Narrow two railings down to the left one.</span>
+        </button><button type="button" id="grounding-negation" data-cut="143" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>2:23</span>
+          <span class="cut-title">Negation</span>
+          <span class="cut-context">Find the railing that is not on my left.</span>
+        </button><button type="button" id="grounding-shipwreck" data-cut="149.5" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>2:29.5</span>
+          <span class="cut-title">Inside a shipwreck</span>
+          <span class="cut-context">Isolate a machine by its shape.</span>
+        </button><button type="button" id="grounding-watchtower" data-cut="160.5" aria-controls="clip-grounding">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>2:40.5</span>
+          <span class="cut-title">The Great Wall</span>
+          <span class="cut-context">Where could a guard stand watch?</span>
+        </button></div>
+      </div>
+        </article>
+<article class="story" id="views" aria-labelledby="title-views">
+          <div class="story-copy">
+            <p class="eyebrow">View synthesis</p>
+            <h3 id="title-views">Looking from somewhere new</h3>
+            <p class="bodycopy">Choose a camera position and ask what it would see. For a moving scene, also choose when. Hold the action still as the viewpoint changes, or keep the camera fixed and watch the play unfold.</p>
+            <div class="demo-pair"><a class="task-demo" href="cam-time.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/>
+        <circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>Try Cam × Time<span class="sr"> (opens in a new tab)</span></a>
+            <a class="task-demo" href="lab/splats.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/>
+        <circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>Compare 3DGS baselines<span class="sr"> (opens in a new tab)</span></a></div>
+          </div>
+          <div class="story-media"><div class="variants" role="group" aria-label="Choose a View synthesis film"><button data-clip="synthesis" aria-pressed="true" aria-controls="clip-synthesis">Novel views</button><button data-clip="dynamic" aria-pressed="false" aria-controls="clip-dynamic">Moving scenes</button><button data-clip="splatting" aria-pressed="false" aria-controls="clip-splatting">3D Gaussian splats</button></div><div id="clip-synthesis" class="still-frame">
+              <a href="films/synthesis.mp4" data-movie="synthesis" class="frame" aria-label="Play Novel views, 0:32">
+                <img loading="lazy" decoding="async" src="images/synthesis.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">0:32</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="Novel views" hidden></video>
+              <a class="failed-clip" hidden href="films/synthesis.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/synthesis.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              
+            </div><div id="clip-dynamic" class="still-frame" hidden>
+              <a href="films/dynamic.mp4" data-movie="dynamic" class="frame" aria-label="Play Moving scenes, 1:04">
+                <img loading="lazy" decoding="async" src="images/dynamic.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">1:04</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="Moving scenes" hidden></video>
+              <a class="failed-clip" hidden href="films/dynamic.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/dynamic.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              
+            </div><div id="clip-splatting" class="still-frame" hidden>
+              <a href="films/splatting.mp4" data-movie="splatting" class="frame" aria-label="Play 3D Gaussian splats, 0:43">
+                <img loading="lazy" decoding="async" src="images/splatting.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">0:43</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="3D Gaussian splats" hidden></video>
+              <a class="failed-clip" hidden href="films/splatting.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/splatting.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <p class="clip-note">Memor predicts 3D Gaussians in a single forward pass. Compare the same held-out view of the garden table rendered from 161, 9 and 3 input photos.</p><a class="more-paper" href="lab/splats.html">Compare Garden and SMERF Berlin <svg><use href="#arrow"/></svg></a>
+            </div></div>
+          
+          <div class="film-cuts" role="group" data-for="synthesis" aria-label="Novel views film chapters">
+            <p class="mono">Jump to a chapter</p>
+            <div class="cut-list"><button type="button" id="synthesis-from-photos-to-3d" data-cut="0" aria-controls="clip-synthesis">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+                  <span class="cut-title">From photos to 3D</span>
+                  <span class="cut-context">Eight photos line up around a brick building with columns.</span>
+                </button><button type="button" id="synthesis-two-new-angles" data-cut="7.917" aria-controls="clip-synthesis">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:07.9</span>
+                  <span class="cut-title">Two new angles</span>
+                  <span class="cut-context">See the white columns from opposite sides of the entrance.</span>
+                </button><button type="button" id="synthesis-looping-metal-sculpture" data-cut="14.5" aria-controls="clip-synthesis">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:14.5</span>
+                  <span class="cut-title">Looping metal sculpture</span>
+                  <span class="cut-context">The missing loops fill in against the sky and tower.</span>
+                </button><button type="button" id="synthesis-inside-the-bedroom" data-cut="18.042" aria-controls="clip-synthesis">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:18</span>
+                  <span class="cut-title">Inside the bedroom</span>
+                  <span class="cut-context">Look past the bed toward the wooden counter and shelves.</span>
+                </button><button type="button" id="synthesis-mountain-valley" data-cut="21.5" aria-controls="clip-synthesis">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:21.5</span>
+                  <span class="cut-title">Mountain valley</span>
+                  <span class="cut-context">Gaps between the peaks fill with clouds and distant slopes.</span>
+                </button><button type="button" id="synthesis-kitchen-comparison" data-cut="25.417" aria-controls="clip-synthesis">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:25.4</span>
+                  <span class="cut-title">Kitchen comparison</span>
+                  <span class="cut-context">A moving divider reveals the kitchen island and blue cabinets.</span>
+                </button></div>
+          </div>
+          <div class="film-cuts" role="group" data-for="dynamic" aria-label="Moving scenes film chapters" hidden>
+            <p class="mono">Jump to a chapter</p>
+            <div class="cut-list"><button type="button" id="dynamic-one-pass-eight-cameras" data-cut="0" aria-controls="clip-dynamic">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+                  <span class="cut-title">One pass, eight cameras</span>
+                  <span class="cut-context">Eight views show the same red ball in midair.</span>
+                </button><button type="button" id="dynamic-move-around-the-pass" data-cut="14.459" aria-controls="clip-dynamic">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:14.5</span>
+                  <span class="cut-title">Move around the pass</span>
+                  <span class="cut-context">The viewpoint shifts while the red ball hangs in place.</span>
+                </button><button type="button" id="dynamic-replay-from-one-angle" data-cut="28.667" aria-controls="clip-dynamic">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:28.7</span>
+                  <span class="cut-title">Replay from one angle</span>
+                  <span class="cut-context">The ball moves backward, then forward, as the camera stays put.</span>
+                </button><button type="button" id="dynamic-racket-swing" data-cut="39" aria-controls="clip-dynamic">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:39</span>
+                  <span class="cut-title">Racket swing</span>
+                  <span class="cut-context">The view circles a player frozen with a racket raised.</span>
+                </button><button type="button" id="dynamic-overhead-swing" data-cut="47" aria-controls="clip-dynamic">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:47</span>
+                  <span class="cut-title">Overhead swing</span>
+                  <span class="cut-context">Watch the angle change as the blue bat hangs overhead.</span>
+                </button><button type="button" id="dynamic-the-return-toss" data-cut="55" aria-controls="clip-dynamic">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:55</span>
+                  <span class="cut-title">The return toss</span>
+                  <span class="cut-context">Watch the player on the left crouch to catch the ball.</span>
+                </button></div>
+          </div>
+          <div class="film-cuts" role="group" data-for="splatting" aria-label="3D Gaussian splats film chapters" hidden>
+            <p class="mono">Jump to a chapter</p>
+            <div class="cut-list"><button type="button" id="splatting-garden-table-in-3d" data-cut="0" aria-controls="clip-splatting">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+                  <span class="cut-title">Garden table in 3D</span>
+                  <span class="cut-context">Photos fan out around a round table on a stone patio.</span>
+                </button><button type="button" id="splatting-from-dots-to-detail" data-cut="8.292" aria-controls="clip-splatting">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:08.3</span>
+                  <span class="cut-title">From dots to detail</span>
+                  <span class="cut-context">A wipe reveals the wooden tabletop beneath the dots.</span>
+                </button><button type="button" id="splatting-fewer-input-photos" data-cut="19" aria-controls="clip-splatting">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:19</span>
+                  <span class="cut-title">Fewer input photos</span>
+                  <span class="cut-context">Compare the same table view with 161, 9 and 3 photos.</span>
+                </button><button type="button" id="splatting-around-the-drum-kit" data-cut="26.75" aria-controls="clip-splatting">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:26.8</span>
+                  <span class="cut-title">Around the drum kit</span>
+                  <span class="cut-context">Move past the cymbals to face the white drum pads.</span>
+                </button><button type="button" id="splatting-through-the-apartment" data-cut="31.25" aria-controls="clip-splatting">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:31.2</span>
+                  <span class="cut-title">Through the apartment</span>
+                  <span class="cut-context">Follow the hallway into a room with guitars on the wall.</span>
+                </button><button type="button" id="splatting-apartment-from-above" data-cut="36.792" aria-controls="clip-splatting">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:36.8</span>
+                  <span class="cut-title">Apartment from above</span>
+                  <span class="cut-context">The view pulls back to show several rooms from above.</span>
+                </button></div>
+          </div>
+        </article>
+<article class="story" id="navigation" aria-labelledby="title-navigation">
+          <div class="story-copy">
+            <p class="eyebrow">Navigation</p>
+            <h3 id="title-navigation">Planning a path</h3>
+            <p class="bodycopy">Given a destination and recent camera views, Memor predicts a sequence of waypoints. In a simulated apartment, it takes a wrong turn and doubles back. With earlier photos of the hall and bedroom, it takes the shorter route in this example.</p>
+            
+          </div>
+          <div class="story-media"><div id="clip-navigation" class="still-frame">
+              <a href="films/navigation.mp4" data-movie="navigation" class="frame" aria-label="Play Navigation, 2:41.5">
+                <img loading="lazy" decoding="async" src="images/navigation.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">2:41.5</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="Navigation" hidden></video>
+              <a class="failed-clip" hidden href="films/navigation.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/navigation.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              
+            </div></div>
+          <div class="film-cuts" role="group" aria-label="Navigation film chapters">
+        <p class="mono">Jump to a chapter</p>
+        <div class="cut-list"><button type="button" id="navigation-goals" data-cut="0" aria-controls="clip-navigation">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+          <span class="cut-title">Three destinations</span>
+          <span class="cut-context">Change the goal around the blue arch.</span>
+        </button><button type="button" id="navigation-routes" data-cut="15" aria-controls="clip-navigation">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:15</span>
+          <span class="cut-title">Two routes, one goal</span>
+          <span class="cut-context">Pass the sculpture on either side.</span>
+        </button><button type="button" id="navigation-replanning" data-cut="26" aria-controls="clip-navigation">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:26</span>
+          <span class="cut-title">Replanning</span>
+          <span class="cut-context">Seven short plans lead around a slide.</span>
+        </button><button type="button" id="navigation-recovery" data-cut="37" aria-controls="clip-navigation">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:37</span>
+          <span class="cut-title">A wrong turn</span>
+          <span class="cut-context">Retrace the path out of the bathroom.</span>
+        </button><button type="button" id="navigation-memory" data-cut="52" aria-controls="clip-navigation">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:52</span>
+          <span class="cut-title">Earlier views</span>
+          <span class="cut-context">Swap eight photos and compare routes.</span>
+        </button><button type="button" id="navigation-street" data-cut="93" aria-controls="clip-navigation">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:33</span>
+          <span class="cut-title">A narrow street</span>
+          <span class="cut-context">Thread between scooters and bollards.</span>
+        </button><button type="button" id="navigation-rider" data-cut="108" aria-controls="clip-navigation">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:48</span>
+          <span class="cut-title">A simulated crossing</span>
+          <span class="cut-context">Compare a still rider with a moving one.</span>
+        </button><button type="button" id="navigation-trees" data-cut="130" aria-controls="clip-navigation">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>2:10</span>
+          <span class="cut-title">Off-road detour</span>
+          <span class="cut-context">The forecast curves around the trees.</span>
+        </button><button type="button" id="navigation-bend" data-cut="142" aria-controls="clip-navigation">
+          <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>2:22</span>
+          <span class="cut-title">Beyond the bend</span>
+          <span class="cut-context">Predict five seconds of travel off-road.</span>
+        </button></div>
+      </div>
+        </article>
+<article class="story" id="humanoids" aria-labelledby="title-humanoids">
+          <div class="story-copy">
+            <p class="eyebrow">Locomotion &amp; object tracking</p>
+            <h3 id="title-humanoids">Beyond the camera’s view</h3>
+            <p class="bodycopy">In Forget-Me-Not, a simulated robot uses earlier camera views to step back onto stones it can no longer see. For object tracking, we replace ProprioTrack3R’s point-cloud features with Memor memory tokens. The tracker combines these tokens with the robot’s own motion measurements to follow objects in 3D, even out of sight.</p>
+            
+          </div>
+          <div class="story-media"><div class="variants" role="group" aria-label="Choose a Locomotion &amp; object tracking film"><button data-clip="locomotion" aria-pressed="true" aria-controls="clip-locomotion">Locomotion</button><button data-clip="beyond" aria-pressed="false" aria-controls="clip-beyond">3D object tracking</button></div><div id="clip-locomotion" class="still-frame">
+              <a href="films/locomotion.mp4" data-movie="locomotion" class="frame" aria-label="Play Locomotion, 0:25">
+                <img loading="lazy" decoding="async" src="images/locomotion.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">0:25</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="Locomotion" hidden></video>
+              <a class="failed-clip" hidden href="films/locomotion.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/locomotion.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              
+            </div><div id="clip-beyond" class="still-frame" hidden>
+              <a href="films/beyond.mp4" data-movie="beyond" class="frame" aria-label="Play 3D object tracking, 0:24">
+                <img loading="lazy" decoding="async" src="images/beyond.webp" width="1440" height="810" alt="">
+                <span class="play"><svg><use href="#triangle"/></svg></span>
+                <span class="runtime mono">0:24</span>
+              </a>
+              <video preload="none" controls playsinline aria-label="3D object tracking" hidden></video>
+              <a class="failed-clip" hidden href="films/beyond.mp4">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="hd-task" hidden href="films/beyond.mp4" target="_blank" rel="noopener">Open HD <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <a class="more-paper" href="beyond.html#object">How Memor and ProprioTrack3R work together <svg><use href="#arrow"/></svg></a>
+            </div></div>
+          
+          <div class="film-cuts" role="group" data-for="locomotion" aria-label="Locomotion film chapters">
+            <p class="mono">Jump to a chapter</p>
+            <div class="cut-list"><button type="button" id="locomotion-eight-stepping-stones" data-cut="0" aria-controls="clip-locomotion">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+                  <span class="cut-title">Eight stepping stones</span>
+                  <span class="cut-context">The robot crosses eight orange stones between two platforms.</span>
+                </button><button type="button" id="locomotion-stones-out-of-sight" data-cut="9.04" aria-controls="clip-locomotion">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:09</span>
+                  <span class="cut-title">Stones out of sight</span>
+                  <span class="cut-context">Only the lower camera view still shows the stones.</span>
+                </button><button type="button" id="locomotion-crossing-in-reverse" data-cut="12.4" aria-controls="clip-locomotion">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:12.4</span>
+                  <span class="cut-title">Crossing in reverse</span>
+                  <span class="cut-context">The robot steps backward onto the stones without turning.</span>
+                </button><button type="button" id="locomotion-back-at-the-start" data-cut="22.72" aria-controls="clip-locomotion">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:22.7</span>
+                  <span class="cut-title">Back at the start</span>
+                  <span class="cut-context">Both feet land back on the starting platform.</span>
+                </button></div>
+          </div>
+          <div class="film-cuts" role="group" data-for="beyond" aria-label="3D object tracking film chapters" hidden>
+            <p class="mono">Jump to a chapter</p>
+            <div class="cut-list"><button type="button" id="beyond-folding-chair" data-cut="0" aria-controls="clip-beyond">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+                  <span class="cut-title">Folding chair</span>
+                  <span class="cut-context">Orange lines trail the chair as the robot moves it.</span>
+                </button><button type="button" id="beyond-woven-basket" data-cut="4.8" aria-controls="clip-beyond">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:04.8</span>
+                  <span class="cut-title">Woven basket</span>
+                  <span class="cut-context">The robot bends down and slides the basket across the floor.</span>
+                </button><button type="button" id="beyond-wardrobe-door" data-cut="14.9" aria-controls="clip-beyond">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:14.9</span>
+                  <span class="cut-title">Wardrobe door</span>
+                  <span class="cut-context">The door swings open to reveal the shelves inside.</span>
+                </button><button type="button" id="beyond-dumbbell-lifts" data-cut="18.1" aria-controls="clip-beyond">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:18.1</span>
+                  <span class="cut-title">Dumbbell lifts</span>
+                  <span class="cut-context">Orange arcs trace the dumbbell as the robot lifts it.</span>
+                </button></div>
+          </div>
+        </article>
+      <noscript>Open the individual films: <a href="films/recon.mp4">All views at once (offline)</a> · <a href="films/online.mp4">As views arrive (online)</a> · <a href="films/tracking.mp4">4D point tracking</a> · <a href="films/grounding.mp4">3D language grounding</a> · <a href="films/synthesis.mp4">Novel views</a> · <a href="films/dynamic.mp4">Moving scenes</a> · <a href="films/splatting.mp4">3D Gaussian splats</a> · <a href="films/navigation.mp4">Navigation</a> · <a href="films/locomotion.mp4">Locomotion</a> · <a href="films/beyond.mp4">3D object tracking</a></noscript>
+    </section>
+    <section id="scaling" class="dark">
+      <div class="wrap block">
+        <section id="results" aria-labelledby="results-title">
+          <div class="intro">
+            <div><p class="eyebrow">Benchmarks · 6B parameters</p><h2 id="results-title">How does Memor compare?</h2></div>
+            <p class="bodycopy">One frozen backbone supports five tasks. Each row shows the two baselines from Figure 1 and the difference between Memor and the stronger of the two. ↑ means higher is better; ↓ means lower is better.</p>
+          </div>
+          <table class="bench">
+            <caption class="sr">Memor 6B versus both baselines shown in Figure 1. The difference is relative to the better of those two baselines. The PointBench comparison excludes the reinforcement learning reference.</caption>
+            <thead><tr><th scope="col">Task and benchmark</th><th scope="colgroup" colspan="2">Figure 1 baselines</th><th scope="col">Memor 6B</th><th scope="col">Difference</th></tr></thead>
+            <tbody>
+              <tr data-result="geometry"><th scope="row"><a href="assets/memor_paper.pdf#page=1" target="_blank" rel="noopener">3D reconstruction <span>Fig. 1</span></a><small>Long-context pose AUC · 27 datasets, no bundle adjustment</small></th><td class="baseline"><span>VGGT-Ω</span> 50.0</td><td class="baseline"><span>COLMAP</span> 67.3</td><td class="memor-score">71.0</td><td class="difference">+3.7 <span>points</span> <span class="metric-direction" role="img" aria-label="higher is better" title="Higher is better">↑</span></td></tr>
+              <tr data-result="pointmaps"><th scope="row"><a href="assets/memor_paper.pdf#page=6" target="_blank" rel="noopener">3D reconstruction <span>Table 3</span></a><small>TDX pointmap inliers · δ &lt; 1.03, 23 datasets, 2–128 views</small></th><td class="baseline"><span>π³X</span> 38.5%</td><td class="baseline"><span>Solv3R</span> 39.1%</td><td class="memor-score">54.6%</td><td class="difference">+15.5 <span>pp</span> <span class="metric-direction" role="img" aria-label="higher is better" title="Higher is better">↑</span></td></tr>
+              <tr data-result="tracking"><th scope="row"><a href="assets/memor_paper.pdf#page=7" target="_blank" rel="noopener">4D tracking <span>Table 6</span></a><small>WorldTrack APD · moving points, offline</small></th><td class="baseline"><span>SM4RT</span> 77.1%</td><td class="baseline"><span>OpenD4RT</span> 77.3%</td><td class="memor-score">84.3%</td><td class="difference">+7.0 <span>pp</span> <span class="metric-direction" role="img" aria-label="higher is better" title="Higher is better">↑</span></td></tr>
+              <tr data-result="grounding"><th scope="row"><a href="assets/memor_paper.pdf#page=8" target="_blank" rel="noopener">3D language grounding <span>Table 7</span></a><small>ScanRefer Acc@0.25 · image inputs, no viewing camera</small></th><td class="baseline"><span>VG LLM</span> 41.6%</td><td class="baseline"><span>CoordRefer</span> 51.1%</td><td class="memor-score">58.6%</td><td class="difference">+7.5 <span>pp</span> <span class="metric-direction" role="img" aria-label="higher is better" title="Higher is better">↑</span></td></tr>
+              <tr data-result="pointbench"><th scope="row"><a href="assets/memor_paper.pdf#page=9" target="_blank" rel="noopener">Navigation <span>Table 8</span></a><small>PointBench closed-loop success · 240 indoor episodes, no reinforcement learning</small><small class="rl-reference">ABot-N1-RL · 95.4% <span>(RL reference)</span></small></th><td class="baseline"><span>CityWalker</span> 21.7%</td><td class="baseline"><span>ViNT</span> 27.9%</td><td class="memor-score">90.4%</td><td class="difference">+62.5 <span>pp</span> <span class="metric-direction" role="img" aria-label="higher is better" title="Higher is better">↑</span></td></tr>
+              <tr data-result="navigation"><th scope="row"><a href="assets/memor_paper.pdf#page=9" target="_blank" rel="noopener">Navigation <span>Table 8</span></a><small>TartanDrive 2.0 score · open-loop, 50, 100 and 200 m goals</small></th><td class="baseline"><span>VAMOS</span> 1.81</td><td class="baseline"><span>Alpamayo-RL</span> 1.62</td><td class="memor-score">1.11</td><td class="difference">−0.51 <span class="metric-direction" role="img" aria-label="lower is better" title="Lower is better">↓</span></td></tr>
+              <tr data-result="static-views"><th scope="row"><a href="assets/memor_paper.pdf#page=9" target="_blank" rel="noopener">Static view synthesis <span>Table 9</span></a><small>TDX-Static-14 DreamSim · 4–128 views, latent flow</small></th><td class="baseline"><span>LagerNVS-P</span> 0.139</td><td class="baseline"><span>RoGe-P</span> 0.098</td><td class="memor-score">0.077</td><td class="difference">−0.021 <span class="metric-direction" role="img" aria-label="lower is better" title="Lower is better">↓</span></td></tr>
+              <tr data-result="views"><th scope="row"><a href="assets/memor_paper.pdf#page=9" target="_blank" rel="noopener">Dynamic view synthesis <span>Table 10</span></a><small>Cam×Time PSNR · 32 dynamic scenes</small></th><td class="baseline"><span>STP</span> 22.03 dB</td><td class="baseline"><span>FL4N-P</span> 23.66 dB</td><td class="memor-score">25.21 dB</td><td class="difference">+1.55 <span>dB</span> <span class="metric-direction" role="img" aria-label="higher is better" title="Higher is better">↑</span></td></tr>
+            </tbody>
+          </table>
+          <p class="bench-note">pp = percentage points. STP = SpaceTimePilot. Methods marked -P use ground-truth input camera poses; Memor estimates them from images. Alpamayo-RL is labeled Alpamayo2-Super-RL in Table 8. <a href="assets/memor_paper.pdf#page=1" target="_blank" rel="noopener">See Figure 1 <svg aria-hidden="true"><use href="#out"/></svg></a></p>
+        </section>
+        <div class="intro" id="scaling-study">
+          <div><p class="eyebrow">Scaling study · 1B parameters</p><h2>Better geometry<br> transfers across tasks.</h2></div>
+          <p class="bodycopy">How much does more pretraining help? In a separate experiment, we froze a 1B backbone at five checkpoints and gave each decoder the same training budget. As camera error fell, all four downstream tasks improved from the first checkpoint to the last.</p>
+        </div>
+        <figure class="study" aria-label="Five frozen checkpoints of one 1B training run">
+          <div class="chart" aria-hidden="true"></div>
+          <div class="control"><label for="checkpoint">Pretraining images <span>(millions)</span></label><div class="slider"><input aria-label="Pretraining images in millions" type="range" id="checkpoint" min="0" max="4" value="4" step="1"><div class="ticks"></div></div><output for="checkpoint">73.6M</output></div>
+          <figcaption><span>These are 1B checkpoints, not the 6B results above. Each row has its own scale. View synthesis uses two input views and the regression decoder.</span><a href="supplement/scaling-studies.html#sc-transfer">Tables E1 &amp; E4 <svg><use href="#out"/></svg></a></figcaption>
+          <div class="sr" id="data-table"></div>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap block finale" id="quest">
+      <a class="frame" aria-controls="quest-film" data-film="quest" href="films/quest.mp4" aria-label="Play the Quest 3 demonstration, 3 minutes 48 seconds">
+        <img loading="lazy" src="images/quest.webp" alt="Putting on a Quest 3 headset in the lab" width="1440" height="810">
+        <span class="play"><svg><use href="#triangle"/></svg></span>
+        <span class="runtime mono">03:48</span>
+      </a>
+      <div class="in-place quest-player" id="quest-film" hidden>
+        <video controls playsinline preload="none" aria-label="Memor on Meta Quest 3" poster="images/quest.webp"></video>
+        <div class="video-tools"><span role="status"></span><a href="films/quest.mp4" data-original hidden>Open HD <svg><use href="#out"/></svg></a></div>
+      </div>
+      <div class="demo-copy"><p class="eyebrow">Demo</p>
+        <h2>“The room with the projector screen.”</h2>
+        <p class="bodycopy">What if you know what a room looks like, but not where it is? In this Quest 3 demo, Memor matches a description to a room in a 3D reconstruction. The app then guides you there.</p>
+      </div>
+          <div class="film-cuts" role="group" data-for="quest" aria-label="Quest 3 demo film chapters">
+            <p class="mono">Jump to a chapter</p>
+            <div class="cut-list"><button type="button" id="quest-mapping-the-office" data-cut="0" aria-controls="quest-film">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:00</span>
+                  <span class="cut-title">Mapping the office</span>
+                  <span class="cut-context">The escalators dissolve into a map of colorful dots.</span>
+                </button><button type="button" id="quest-meet-scotty" data-cut="10" aria-controls="quest-film">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>0:10</span>
+                  <span class="cut-title">Meet Scotty</span>
+                  <span class="cut-context">A laptop opens, then a little dog appears beside a map.</span>
+                </button><button type="button" id="quest-finding-the-drill" data-cut="63" aria-controls="quest-film">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:03</span>
+                  <span class="cut-title">Finding the drill</span>
+                  <span class="cut-context">Follow the yellow line through the lab to the cordless drill.</span>
+                </button><button type="button" id="quest-the-nearest-robot-arm" data-cut="101.267" aria-controls="quest-film">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>1:41.3</span>
+                  <span class="cut-title">The nearest robot arm</span>
+                  <span class="cut-context">The route leads to a white robot arm on a workbench.</span>
+                </button><button type="button" id="quest-robot-dog-downstairs" data-cut="123.734" aria-controls="quest-film">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>2:03.7</span>
+                  <span class="cut-title">Robot dog downstairs</span>
+                  <span class="cut-context">Ride down the escalator to a robot dog behind a net.</span>
+                </button><button type="button" id="quest-keyboard-by-the-shark" data-cut="155.467" aria-controls="quest-film">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>2:35.5</span>
+                  <span class="cut-title">Keyboard by the shark</span>
+                  <span class="cut-context">A message sends you to a desk with a stuffed shark.</span>
+                </button><button type="button" id="quest-picking-up-the-printout" data-cut="182.767" aria-controls="quest-film">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>3:02.8</span>
+                  <span class="cut-title">Picking up the printout</span>
+                  <span class="cut-context">Scotty’s reminder leads to a printer and a stack of papers.</span>
+                </button><button type="button" id="quest-to-the-projector-room" data-cut="200.067" aria-controls="quest-film">
+                  <span class="cut-time"><svg aria-hidden="true"><use href="#triangle"/></svg>3:20.1</span>
+                  <span class="cut-title">To the projector room</span>
+                  <span class="cut-context">Scotty puts on sunglasses as the route crosses the balcony.</span>
+                </button></div>
+          </div>
+    </section>
+    <section id="memeor" class="dark" aria-labelledby="meme-head"><div class="wrap block">
+      <div class="intermission"><div><p class="eyebrow">After the demo</p><h2 id="meme-head">Mem<span>e</span>or</h2></div><p class="bodycopy">Three short films, one missing letter, and a keynote we never gave.</p></div>
+      <div class="programme"><a class="reel" id="memeor-ring" data-short="ring" aria-haspopup="dialog" href="films/ring.mp4"><div class="art"><img loading="lazy" src="images/meme-ring.webp" width="1000" height="562" alt=""><span class="play reel-play"><svg><use href="#triangle"/></svg></span><span class="runtime mono">01:15</span></div><h3>The Return of the O</h3><p>One missing letter. A surprisingly long journey.</p></a><a class="reel" id="memeor-avatar" data-short="avatar" aria-haspopup="dialog" href="films/avatar.mp4"><div class="art"><img loading="lazy" src="images/meme-avatar.webp" width="1000" height="562" alt=""><span class="play reel-play"><svg><use href="#triangle"/></svg></span><span class="runtime mono">01:18</span></div><h3>The four elements</h3><p>A quest across a world of floating islands.</p></a><a class="reel" id="memeor-launch" data-short="launch" aria-haspopup="dialog" href="films/launch.mp4"><div class="art"><img loading="lazy" src="images/meme-launch.webp" width="1000" height="562" alt=""><span class="play reel-play"><svg><use href="#triangle"/></svg></span><span class="runtime mono">03:54</span></div><h3>One more thing</h3><p>A very small presenter takes the stage.</p></a></div>
+    </div></section>
+    <section class="wrap block" id="supplement" aria-labelledby="research-title">
+      <div class="intro"><div><p class="eyebrow">Supplementary material</p><h2 id="research-title">Inside the research</h2></div>
+        <div><p class="bodycopy">Choose a chapter to read it here or open it in a new tab. Letters match the references in the paper: Table A2, for example, is the second table in Chapter A.</p><a class="more-paper" href="supplement/index.html">Find a paper figure or subsection <svg><use href="#arrow"/></svg></a></div>
+      </div>
+      <div class="paper-credits"><h3>Author contributions</h3><a href="contributions.html">Formal statement <svg><use href="#arrow"/></svg></a><a href="memes.html">Meme gallery <svg><use href="#arrow"/></svg></a></div>
+      <div class="research-list"><div class="research-group"><h3>Training</h3><div><a href="supplement/pretraining-recipe.html"><span class="chapter-letter">A</span><strong>Pretraining recipe</strong><span class="chapter-desc">The five training stages, the loss, view sampling, images and cameras, optimization, training at scale, the linear and DPT heads, and TDX results after each stage.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="supplement/data-overview.html"><span class="chapter-letter">B</span><strong>Data overview</strong><span class="chapter-desc">The composition of the training data in scenes, images, and images seen, how single images and panoramas become training sequences, and how long the sequences are.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></div></div><div class="research-group"><h3>Design and scaling</h3><div><a href="supplement/modeling-ablations.html"><span class="chapter-letter">C</span><strong>Modeling ablations</strong><span class="chapter-desc">Fixed-budget ablations of scale separation, pose formulation and queries, sparse supervision, DPT fitting, shared decoder projections, readout forcing, resolution, gated and sparse attention, and view sampling.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="supplement/architecture-comparisons.html"><span class="chapter-letter">D</span><strong>Architecture comparisons</strong><span class="chapter-desc">Memor and frame-wise geometry transformers compared at 1B parameters with equal data and compute, with the shared recipe, the models, and all metrics behind Table 2 of the paper.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="supplement/scaling-studies.html"><span class="chapter-letter">E</span><strong>Scaling studies</strong><span class="chapter-desc">Transfer scaling behind Figure 1, extended to view synthesis and compared with VGGT-Ω at equal pretraining compute; model and data scaling behind Figure 5; training context; and DINO initialization.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></div></div><div class="research-group"><h3>Reconstruction</h3><div><a href="supplement/benchmark-breakdowns.html"><span class="chapter-letter">F</span><strong>Benchmark breakdowns</strong><span class="chapter-desc">How TDX and the Long-context Benchmark are built and scored, including failed runs, with all metrics for each method per dataset, view count, view-selection objective, and context band, plus a test of view order.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="supplement/online-memory.html"><span class="chapter-letter">G</span><strong>Online memory</strong><span class="chapter-desc">Online results of rolling causal memory on TDX and the SLAM benchmarks, its storage, cached sparse inference, training cost, revision of past predictions, and memory growth.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="supplement/learned-world-frame.html"><span class="chapter-letter">H</span><strong>Learned world frame</strong><span class="chapter-desc">The origin of the latent frame in which Memor predicts poses, its up axis relative to gravity, and its stability under reordering, with five interactive examples.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></div></div><div class="research-group"><h3>Downstream tasks</h3><div><a href="supplement/tracking.html"><span class="chapter-letter">I</span><strong>4D tracking</strong><span class="chapter-desc">The tracking decoder on the frozen memory, its training and evaluation protocol, WorldTrack results per dataset, and its online readout.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="supplement/language-grounding.html"><span class="chapter-letter">J</span><strong>3D language grounding</strong><span class="chapter-desc">The grounding decoder on the frozen memory, its training and evaluation protocols, open-vocabulary segmentation and ScanRefer results, the 3D baselines rerun on equal terms, and flexible viewing cameras.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="supplement/robot-navigation.html"><span class="chapter-letter">K</span><strong>Robot navigation</strong><span class="chapter-desc">The navigation decoder on the frozen memory, its training, metric goals and paths, evaluation protocols, results on TartanDrive 2.0 and PointBench, and planning latency.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="supplement/view-synthesis.html"><span class="chapter-letter">L</span><strong>View synthesis</strong><span class="chapter-desc">Regression and flow-matching decoders that render novel views from the frozen memory: their design, training, evaluation protocol, and results against view-synthesis methods.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></div></div><div class="research-group"><h3>Discussion</h3><div><a href="supplement/limitations.html"><span class="chapter-letter">M</span><strong>Limitations</strong><span class="chapter-desc">Limitations in memory growth and long sequences, 3D language grounding, robot navigation, view synthesis, and training data, with failure cases for each task.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="supplement/extended-related-work.html"><span class="chapter-letter">N</span><strong>Extended related work</strong><span class="chapter-desc">Related work on memory decoding, memory encoding, geometric pretraining and feed-forward reconstruction, and foundation models for spatial intelligence.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></div></div></div>
+      <div class="extras" id="more-tasks"><div><p class="eyebrow">Beyond the main tasks</p><h3>What else can the memory do?</h3><p class="bodycopy">A Gaussian decoder builds a scene you can render. A walking controller uses earlier views to find its footing. A tracker follows objects beyond the camera’s field of view.</p><a class="more-paper" href="beyond.html">See how the three demos work <svg><use href="#arrow"/></svg></a></div>
+        <a href="beyond.html" class="sample-link"><img loading="lazy" src="images/garden-161.webp" width="1024" height="663" alt="Garden rendered from 161 input photographs"><span>Compare 161, 9 and 3 inputs <svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+      </div>
+      <section id="experiments" class="research-group" aria-labelledby="interactive-title">
+        <h3 id="interactive-title">Interactive studies</h3>
+        <div class="study-index"><a href="supplement/smerf.html"><span class="chapter-letter">01</span><strong>Four homes, two planners</strong><span class="chapter-desc">SMERF · Ground a request and compare two ways to reach it in simulation.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="lab/navigation.html"><span class="chapter-letter">02</span><strong>One start, three goals</strong><span class="chapter-desc">Replay the recorded routes in 3D. Orbit a scene or step through a prediction.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="lab/apartment.html"><span class="chapter-letter">03</span><strong>Which way to the bedroom?</strong><span class="chapter-desc">Keep the last 16 views fixed. Swap eight earlier photos and compare the routes.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="cam-time.html"><span class="chapter-letter">04</span><strong>Camera × time</strong><span class="chapter-desc">Change the timing of a scene while the camera follows the same path.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="lab/splats.html"><span class="chapter-letter">05</span><strong>3DGS · Garden and SMERF Berlin</strong><span class="chapter-desc">Slide between Memor, ReSplat and other baselines at the same held-out cameras.</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div class="footrow"><a class="footmark" href="#top" aria-label="Back to top"><img loading="lazy" src="images/memor.svg" alt="Memor" width="134" height="25"></a>
+      <a href="assets/memor_paper.pdf" target="_blank" rel="noopener">Paper <svg><use href="#out"/></svg></a><a href="#supplement">Supplement</a><a href="https://github.com/facebookresearch/memor" target="_blank" rel="noopener">Code <svg><use href="#out"/></svg></a><a href="https://huggingface.co/facebook/memor" target="_blank" rel="noopener">Weights <svg><use href="#out"/></svg></a>
+      <button id="cite">Cite <svg><use href="#copy"/></svg></button>
+      <a class="back" href="#top" aria-label="Back to top"><svg><use href="#arrow"/></svg></a>
+    </div>
+    <div class="notice">Memor · Copyright © 2026 Meta Platforms, Inc. and Carnegie Mellon University &nbsp; <a href="https://opensource.fb.com/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Use</a> &nbsp; <a href="https://opensource.fb.com/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div>
+  </footer>
+  <dialog id="people-dialog" aria-labelledby="people-heading" class="sheet"><button class="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button><h2 id="people-heading">Contributions</h2><div class="credit-switch" role="tablist" aria-label="Contribution statement">
+  <button type="button" role="tab" id="credit-tab-formal" aria-selected="true" aria-controls="credit-formal">Formal</button>
+  <button type="button" role="tab" id="credit-tab-meme" aria-selected="false" aria-controls="credit-meme" tabindex="-1">Meme</button>
+</div>
+<div id="credit-formal" class="credit-text" role="tabpanel" aria-labelledby="credit-tab-formal" tabindex="0">
+  <a class="open-credit" href="contributions.html" target="_blank" rel="noopener">Open formal credits <svg aria-hidden="true"><use href="#out"/></svg></a>
+  <p class="credit-source">Author Contributions · Paper, p. 11</p>
+  <section data-credit="leads"><h3><span class="credit-mark" aria-hidden="true">*</span> CO-LEADS</h3><p><strong>Nikhil Keetha</strong> and <strong>Yuchen Zhang</strong> co-led Memor and designed the decoding interface that lets every task query the same scene memory. Nikhil coordinated the project, designed the data pipeline and benchmarks, improved the training infrastructure and kernels, analyzed scaling, and wrote the paper. Yuchen built the codebase, designed the memory transformer and its inference pipeline, optimized kernels and training, supported project coordination, and created figures.</p></section><section data-credit="training"><h3><span class="credit-mark" aria-hidden="true">†</span> TRAINING, BENCHMARKING &amp; DATA</h3><p><strong>Johannes Schönberger</strong> and <strong>Duncan Zauss</strong> pretrained Memor on Meta’s infrastructure. Johannes built the benchmark suite, designed the view sampling methods, and advised the team on research priorities, model design, and training. Duncan scaled the training infrastructure and ran ablations that informed our choice of data, architecture, and losses. Duncan also worked on post-training for 3D Gaussian splatting, created the visualizations, and developed the Memor demos with Johannes and Saksham. <strong>Manuel Lopez-Antequera</strong> built the data ingestion and processing pipeline and implemented quality checks and per-sample logging.</p></section><section data-credit="post"><h3><span class="credit-mark" aria-hidden="true">‡</span> POST-TRAINING</h3><p><strong>Mehar Khurana</strong> led post-training for novel view synthesis, <strong>Darshil Jariwala</strong> for 3D language grounding, <strong>Minsik Jeon</strong> for 4D tracking, and <strong>Saksham Sharma</strong> for robot navigation. Each led model and infrastructure development for their task, from data preparation and sampling to loss design and benchmarking.</p><p><strong>Jay Karhade</strong> helped design the 4D tracker and scaling experiments and worked on post-training for humanoid robots. <strong>Omar Alama</strong> co-designed the grounding model and its benchmarks. <strong>Lorenzo Bertoni</strong> scaled up view synthesis training, designed decoders, ran ablations, and analyzed the scaling curves.</p><p><strong>Linfei Pan</strong> and Johannes explored iterative refinement through looping. Linfei also helped design benchmarks and prepare data.</p><p><strong>Kevin Sheridan</strong>, <strong>Khiem Vuong</strong>, and <strong>Jensen Zhou</strong> worked on data ingestion. Kevin helped design post-training for confidence and gravity prediction, Khiem co-designed the view synthesis model, and Jensen advised on kernel and memory design.</p></section><section data-credit="advising"><h3><span class="credit-mark" aria-hidden="true">§</span> ADVISING &amp; FUNDING</h3><p><strong>Christian Richardt</strong>, <strong>Peter Hedman</strong>, and <strong>Samuel Rota Bulò</strong> advised the project. Christian supported the data infrastructure and legal review. Peter Hedman guided model design, experimentation, and analysis for novel view synthesis. Samuel developed the pose formulation and improved the training losses.</p><p>Five advisors helped define the scope and goals of Memor. <strong>Shubham Tulsiani</strong> helped select experiments to test our hypotheses and critiqued the design of the memory and the pose and geometry decoders. <strong>Sebastian Scherer</strong> advised on robotics applications, efficiency, and testing. <strong>Wenshan Wang</strong> helped plan experiments and ablations and advised on memory design for SLAM and SfM. <strong>Deva Ramanan</strong> helped shape the paper narrative and guided the design of the memory and the decoders for pose, geometry, and view synthesis. <strong>Peter Kontschieder</strong> advised on experimental design and scaling analysis and provided guidance on the paper’s narrative.</p></section>
+</div>
+<div id="credit-meme" class="credit-text" role="tabpanel" aria-labelledby="credit-tab-meme" tabindex="0" hidden>
+  <div class="meme-controls">
+    <button type="button" id="meme-prev" aria-label="Previous meme"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <select id="meme-picker" aria-label="Choose a team or author meme"><option value="team" data-group="team">Whole team</option><optgroup label="Co-Leads"><option value="nikhil-keetha" data-group="leads">Nikhil Keetha</option><option value="yuchen-zhang" data-group="leads">Yuchen Zhang</option></optgroup><optgroup label="Core Training, Benchmarking &amp; Data Infra"><option value="johannes-schoenberger" data-group="training">Johannes Schönberger</option><option value="duncan-zauss" data-group="training">Duncan Zauss</option><option value="manuel-lopez-antequera" data-group="training">Manuel Lopez-Antequera</option></optgroup><optgroup label="Core Post-Training"><option value="mehar-khurana" data-group="post">Mehar Khurana</option><option value="darshil-jariwala" data-group="post">Darshil Jariwala</option><option value="minsik-jeon" data-group="post">Minsik Jeon</option><option value="saksham-sharma" data-group="post">Saksham Sharma</option><option value="jay-karhade" data-group="post">Jay Karhade</option><option value="omar-alama" data-group="post">Omar Alama</option><option value="lorenzo-bertoni" data-group="post">Lorenzo Bertoni</option><option value="linfei-pan" data-group="post">Linfei Pan</option><option value="kevin-sheridan" data-group="post">Kevin Sheridan</option><option value="khiem-vuong" data-group="post">Khiem Vuong</option><option value="jensen-zhou" data-group="post">Jensen Zhou</option></optgroup><optgroup label="Advising &amp; Funding"><option value="advisors" data-group="advising">All advisors</option><option value="christian-richardt" data-group="advising">Christian Richardt</option><option value="peter-hedman" data-group="advising">Peter Hedman</option><option value="samuel-rota-bulo" data-group="advising">Samuel Rota Bulò</option><option value="shubham-tulsiani" data-group="advising">Shubham Tulsiani</option><option value="sebastian-scherer" data-group="advising">Sebastian Scherer</option><option value="wenshan-wang" data-group="advising">Wenshan Wang</option><option value="deva-ramanan" data-group="advising">Deva Ramanan</option><option value="peter-kontschieder" data-group="advising">Peter Kontschieder</option></optgroup></select>
+    <button type="button" id="meme-next" aria-label="Next meme"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <div id="meme-screen"></div>
+  <div class="meme-transport"><span id="meme-count" class="mono"></span><a class="open-credit" href="memes.html" target="_blank" rel="noopener">Open memes <svg aria-hidden="true"><use href="#out"/></svg></a><button id="meme-play" type="button">Play</button></div>
+</div></dialog>
+  <dialog id="citation" aria-labelledby="cite-heading" class="sheet"><button class="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button><h2 id="cite-heading">Cite Memor</h2><pre>@misc{keetha2026memor,
+  title = {{Memor}: Scaling Flexible Memory Decoding for Spatial Intelligence},
+  author = {Nikhil Keetha and Yuchen Zhang and Johannes Schönberger and Duncan Zauss and Manuel Lopez-Antequera and Mehar Khurana and Darshil Jariwala and Minsik Jeon and Saksham Sharma and Jay Karhade and Omar Alama and Lorenzo Bertoni and Linfei Pan and Kevin Sheridan and Khiem Vuong and Jensen Zhou and Christian Richardt and Peter Hedman and Samuel Rota Bulò and Shubham Tulsiani and Sebastian Scherer and Wenshan Wang and Deva Ramanan and Peter Kontschieder},
+  year = {2026},
+  url = {https://facebookresearch.github.io/memor/}
+}</pre><button class="solid" id="copy-cite">Copy BibTeX <svg><use href="#copy"/></svg></button><span class="feedback" role="status"></span></dialog>
+  <dialog class="screen" aria-labelledby="screen-title">
+    <div class="screen-titlebar"><strong id="screen-title">Memeor</strong><span class="parody-label" hidden>Parody</span><a class="original-film" target="_blank" rel="noopener" hidden>Open HD</a><button class="dismiss" aria-label="Close film"><svg><use href="#close"/></svg></button></div>
+    <video controls playsinline preload="none"></video>
+    <template id="launch-captions">WEBVTT
+
+00:00.850 --&gt; 00:04.910
+This is a day we&#x27;ve been looking forward to for a year.
+
+00:06.340 --&gt; 00:09.524
+A year ago, we asked a very simple question.
+
+00:10.050 --&gt; 00:15.528
+Every once in a while, an idea comes
+along that changes how we see the world.
+
+00:16.360 --&gt; 00:21.600
+And we thought, well... what would it take
+for a machine to see the world the way we do?
+
+00:22.720 --&gt; 00:24.822
+This goes back decades.
+
+00:25.200 --&gt; 00:30.037
+Photo Tourism let you explore a place through other people&#x27;s pictures.
+
+00:30.370 --&gt; 00:36.850
+In 2016, COLMAP put classical reconstruction
+in an open-source toolkit anyone could use.
+
+00:37.080 --&gt; 00:42.030
+Then came learned methods. Fast3R handled hundreds of photos at once.
+
+00:42.240 --&gt; 00:46.399
+In 2025, you could download VGGT.
+
+00:46.710 --&gt; 00:50.273
+One model. Cameras, depth, and tracks in one pass.
+
+00:50.910 --&gt; 00:55.960
+MapAnything could use depth sensors.
+LoopMap could refine its estimates.
+
+00:56.390 --&gt; 00:57.906
+Well, today...
+
+00:59.040 --&gt; 01:00.647
+we&#x27;re introducing
+
+01:00.830 --&gt; 01:04.901
+four new ways to use that understanding of space.
+
+01:06.560 --&gt; 01:11.680
+The first one is a three-dimensional
+map that builds itself from video.
+
+01:13.360 --&gt; 01:16.915
+See that fountain? Now watch the camera pull back.
+
+01:18.170 --&gt; 01:23.174
+And when we come back, watch how it corrects
+the position of that earlier photo.
+
+01:24.260 --&gt; 01:29.174
+The second is a motion tracker that
+follows a point in three dimensions.
+
+01:31.000 --&gt; 01:34.128
+Watch those points follow her through the jump.
+
+01:35.300 --&gt; 01:39.077
+The third is a search engine for the physical world.
+
+01:40.490 --&gt; 01:42.720
+Find the railing on the left.
+
+01:43.060 --&gt; 01:44.395
+There it is.
+
+01:45.410 --&gt; 01:50.389
+And the fourth is a navigator that can plan a path around obstacles.
+
+01:51.950 --&gt; 01:54.873
+Give it a goal. It finds a way through.
+
+01:55.980 --&gt; 01:57.731
+So, four things.
+
+01:59.120 --&gt; 02:01.057
+A self-building map.
+
+02:01.460 --&gt; 02:03.915
+A three-dimensional motion tracker.
+
+02:04.480 --&gt; 02:07.004
+A search engine for the physical world.
+
+02:07.550 --&gt; 02:10.175
+And a navigator that plans a path.
+
+02:10.790 --&gt; 02:11.942
+A map.
+
+02:12.390 --&gt; 02:13.683
+A tracker.
+
+02:14.160 --&gt; 02:15.665
+A search engine.
+
+02:16.270 --&gt; 02:17.742
+And a navigator.
+
+02:18.540 --&gt; 02:19.611
+A map,
+
+02:20.010 --&gt; 02:21.269
+a tracker,
+
+02:21.570 --&gt; 02:23.050
+a search engine,
+
+02:23.310 --&gt; 02:24.632
+a navigator.
+
+02:25.150 --&gt; 02:26.120
+A map.
+
+02:26.300 --&gt; 02:27.520
+A tracker...
+
+02:27.620 --&gt; 02:29.118
+Are you getting it?
+
+02:31.050 --&gt; 02:33.523
+These aren&#x27;t four separate encoders.
+
+02:34.510 --&gt; 02:36.121
+This is one thing.
+
+02:36.360 --&gt; 02:38.350
+One super encoder.
+
+02:38.820 --&gt; 02:40.907
+One walk through an airport.
+
+02:41.170 --&gt; 02:45.510
+From two hundred and five frames, it builds one memory of this place.
+
+02:45.750 --&gt; 02:49.420
+The map shows our walk. A decoder tracks the travelers.
+
+02:49.810 --&gt; 02:52.388
+Find the yellow advertising sign.
+
+02:52.850 --&gt; 02:55.517
+Plan the next eight seconds toward it.
+
+02:56.420 --&gt; 02:58.760
+Different decoders. One shared memory.
+
+02:58.890 --&gt; 03:00.360
+And we&#x27;re calling it...
+
+03:00.490 --&gt; 03:01.580
+Memor.
+
+03:03.250 --&gt; 03:05.654
+Oh, and there&#x27;s one more thing.
+
+03:07.540 --&gt; 03:11.443
+Suppose we could stop time... and move the camera.
+
+03:12.540 --&gt; 03:16.164
+Memor can even show you a view the camera never captured.
+
+03:16.970 --&gt; 03:21.868
+So what happens when we give Memor more
+practice learning the shape of places?
+
+03:22.210 --&gt; 03:26.682
+We tested one billion parameters at five stages of training.
+
+03:27.080 --&gt; 03:32.847
+Eight times as many images. The same
+training budget for each skill as before.
+
+03:33.090 --&gt; 03:38.539
+As camera positions got more accurate,
+all four skills improved overall.
+
+03:38.910 --&gt; 03:43.480
+That&#x27;s how learning geometry can help a machine make sense of space.
+
+03:43.940 --&gt; 03:47.053
+And now you can take that memory with you.
+</template>
+    <p class="video-error" role="alert" hidden>Playback unavailable. <a href="films/launch.mp4" target="_blank" rel="noopener">Open the MP4 directly <svg aria-hidden="true"><use href="#out"/></svg></a></p>
+  </dialog>
+</body>
+</html>

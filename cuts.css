@@ -1,0 +1,197 @@
+/* Film programme / Swiss cue sheet. Extend the warm paper spread below the
+   picture, not over the controls. Hairlines align chapter times, titles and notes. Amber marks the current cue; no moving playhead,
+   carousel, thumbnail downloads or visual competition with the film. */
+.story:has(.film-cuts) {
+  grid-template-areas: "copy media" "cues cues";
+  row-gap: 28px;
+}
+.film-cuts {
+  grid-area: cues;
+  min-width: 0;
+}
+.film-cuts > p {
+  color: var(--shade);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 10px;
+}
+.cut-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(16px, 2.4vw, 40px);
+}
+.cut-list button {
+  display: grid;
+  grid-template-columns: 6.1em minmax(0, 1fr);
+  align-content: center;
+  align-items: baseline;
+  row-gap: 3px;
+  text-align: left;
+  min-height: 64px;
+  padding: 10px 4px 10px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  scroll-margin-block: 24px;
+}
+.cut-time {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 5px;
+  padding: 3px 6px;
+  color: var(--rust);
+  font: 12px/1.25 var(--mono);
+  border-radius: 4px;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.cut-time svg {
+  width: 10px;
+  height: 10px;
+}
+.cut-title {
+  font:
+    600 clamp(15px, 1.1vw, 17px)/1.25 Manrope,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.cut-context,
+.clip-note {
+  color: var(--shade);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.cut-context {
+  grid-column: 2;
+}
+.cut-list :is(button:target, button:focus-visible) .cut-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cut-list button[aria-current] .cut-time {
+  color: var(--ink);
+  background: var(--amber);
+}
+.cut-list button[aria-current] {
+  border-top-color: var(--rust);
+}
+.clip-note {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.task-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  letter-spacing: -0.015em;
+  font-weight: 510;
+  margin-top: 20px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+}
+.task-demo svg {
+  color: var(--rust);
+  width: 18px;
+  height: 18px;
+}
+@media (hover: hover) {
+  .cut-list button:hover .cut-time {
+    color: var(--paper);
+    background: var(--ink);
+  }
+  .task-demo:hover {
+    border-color: var(--ink);
+  }
+}
+@media (max-width: 1100px) {
+  .cut-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .story:has(.film-cuts) {
+    grid-template-areas: "copy" "media" "cues";
+    row-gap: 20px;
+  }
+  .task-demo {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .cut-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cut-list button {
+    min-height: 56px;
+    padding-block: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cut-time {
+    transition: none;
+  }
+}
+.views-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 22px;
+}
+.views-demo .mono {
+  width: 100%;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--shade);
+  margin-bottom: 5px;
+}
+.views-demo button {
+  font-size: 13px;
+  border-radius: 28px;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  padding: 5px 12px;
+}
+.views-demo button:hover {
+  border-color: var(--ink);
+}
+.views-demo [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (scripting: none) {
+  .film-cuts,
+  .views-demo {
+    display: none;
+  }
+}
+
+#quest .film-cuts {
+  grid-area: auto;
+  grid-column: 1/-1;
+}
+#quest {
+  row-gap: 28px;
+}
+.film-cuts[hidden] {
+  display: none !important;
+}
+@media (min-width: 1101px) {
+  .film-cuts .cut-list:has(> button:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  #quest .film-cuts {
+    grid-row: 3;
+  }
+}
+@media (max-width: 700px) {
+  .cut-list button {
+    grid-template-columns: 5.65em minmax(0, 1fr);
+  }
+}

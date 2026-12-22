@@ -1,0 +1,507 @@
+/* A film programme in Inter. Use tabular figures and fine rules to compare
+   each pair on one line; reserve the bright task colors for the scaling plot. */
+/* One numeric style for chapter times, playback clocks and study results. */
+@layer programme {
+  html
+    body
+    #scaling
+    :is(
+      .value,
+      .value bdi,
+      output,
+      .ticks button,
+      #results .bench tbody td:nth-child(n),
+      #results .bench td span
+    ),
+  html body #memory :is(.timecode, .route-readout, .filmstrip output),
+  html body #films .cut-time,
+  html body #quest .cut-time,
+  html body :is(#films, #quest, #memeor) .runtime {
+    font: var(--type-weight) var(--type-label)/1.4 var(--type-ui) !important;
+    font-variant-numeric: lining-nums tabular-nums !important;
+    letter-spacing: 0 !important;
+  }
+}
+/* A named action makes Table 1 recognizable before it is expanded. */
+#table-one summary .matrix-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  border-radius: 28px;
+  padding: 0 18px;
+  margin-left: auto;
+  color: var(--paper);
+  background: var(--ink);
+  white-space: nowrap;
+}
+@layer programme {
+  body #table-one .matrix-trigger {
+    font-size: var(--type-label) !important;
+  }
+}
+#table-one summary:hover .matrix-trigger,
+#table-one summary:focus-visible .matrix-trigger {
+  background: var(--rust);
+}
+#table-one .matrix-hide,
+#table-one[open] .matrix-show {
+  display: none;
+}
+#table-one[open] .matrix-hide {
+  display: inline;
+}
+#table-one .matrix-trigger svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.24s ease;
+}
+#table-one[open] .matrix-trigger svg {
+  transform: rotate(180deg);
+}
+.guide-list .table-link {
+  padding-left: 22px;
+}
+@media (max-width: 700px) {
+  #table-one summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 8px;
+    padding-block: 18px;
+  }
+  #table-one summary > span:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+    text-wrap: balance;
+  }
+  #table-one summary .matrix-trigger {
+    padding-inline: 14px;
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #table-one .matrix-trigger svg {
+    transition: none;
+  }
+}
+#results {
+  margin: 0 0 clamp(48px, 6vw, 96px);
+  padding-bottom: clamp(32px, 4vw, 60px);
+  border-bottom: 1px solid #ffffff4d;
+}
+#results .intro {
+  margin-bottom: 36px;
+}
+#results-title {
+  max-width: 17ch;
+}
+#scaling-study,
+#results {
+  scroll-margin-top: 26px;
+}
+.bench {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.bench th,
+.bench td {
+  text-align: right;
+  border-bottom: 1px solid #ffffff28;
+  padding: 18px 12px;
+  vertical-align: middle;
+}
+.bench tr > :first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.bench tr > :last-child {
+  padding-right: 0;
+}
+.bench thead th,
+.bench small,
+.bench th a span,
+.bench td span {
+  font-weight: 400;
+  color: #b8b8b6;
+}
+.bench thead th {
+  padding-top: 0;
+  padding-bottom: 12px;
+  white-space: nowrap;
+}
+.bench tbody th {
+  width: 42%;
+  font-weight: 600;
+}
+.bench th a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.bench th a span {
+  font-weight: 450;
+}
+.bench th a:hover,
+.bench th a:hover span,
+.bench-note a:hover {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bench small {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.45;
+}
+.bench td {
+  white-space: nowrap;
+}
+.bench thead th[colspan] {
+  text-align: center;
+}
+.bench .baseline {
+  width: 15%;
+  text-align: center;
+}
+.bench .memor-score {
+  color: #fff;
+}
+.bench th a span {
+  white-space: nowrap;
+}
+.bench .baseline span {
+  display: block;
+  margin-bottom: 4px;
+}
+.bench .memor-score {
+  font-weight: 650;
+}
+.bench td:last-child,
+.bench td:last-child span {
+  color: var(--amber);
+}
+.bench td:last-child {
+  width: 14%;
+  font-weight: 550;
+}
+.bench tbody th .rl-reference,
+.bench tbody th .rl-reference span {
+  color: #98999e;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.bench .rl-reference::before {
+  content: "";
+  display: inline-block;
+  width: 1.25em;
+  margin-right: 0.45em;
+  border-top: 1px dashed currentColor;
+  vertical-align: 0.28em;
+}
+.bench .difference .metric-direction {
+  display: inline-block;
+  margin-inline-start: 0.24em;
+  font-variation-settings: "wght" 650;
+}
+.bench-note {
+  margin-top: 18px;
+  color: #c0c1c4;
+  line-height: 1.55;
+}
+.bench-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--paper);
+  margin-left: 6px;
+}
+.bench-note svg {
+  width: 14px;
+  height: 14px;
+}
+#teaser-result {
+  margin-right: auto;
+  color: var(--amber);
+  min-width: 0;
+  white-space: normal;
+}
+#teaser-result svg {
+  width: 16px;
+  flex: none;
+  transform: rotate(90deg);
+}
+#teaser-result:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.inline-controls .inline-status:empty {
+  display: none;
+}
+.inline-controls .inline-status:not(:empty) ~ #teaser-result {
+  display: none;
+}
+.inline-controls:has(#teaser-result) {
+  display: flex !important;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+/* Uniform targets: the same lens, position, highlight and drift on every film. */
+body .frame .play,
+body .programme .art .reel-play {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(50px, 11%, 80px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffffff80;
+  background: #090a0d99;
+  color: #fff;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+body .programme .art .reel-play svg,
+body .frame .play svg {
+  width: 38%;
+  height: 38%;
+}
+body :is(.frame, .programme .reel):is(:hover, :focus-visible) .play {
+  color: #fff;
+  background: #0a0a0cce;
+  border-color: #fff;
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) and (hover: hover) {
+  body :is(.frame, .programme .reel):is(:hover, :focus-visible) .play {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  body :is(.frame, .programme .reel) .play {
+    transition:
+      background 0.2s,
+      transform 0.32s var(--motion),
+      border-color 0.2s;
+  }
+  body .frame:hover > img,
+  body .programme .reel:hover .art img {
+    transform: scale(1.05) translate(var(--dx, 0%), var(--dy, 0%));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame:hover > img {
+    transform: none;
+  }
+}
+.screen[open] {
+  height: fit-content;
+  align-content: center;
+  grid-template-rows: auto auto auto;
+}
+.screen[open] video {
+  border-radius: 8px;
+  height: auto;
+  object-fit: contain;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .screen[open] {
+    height: 100dvh;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .screen[open] video {
+    height: 100%;
+  }
+}
+.screen[open] video:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+.screen .screen-titlebar {
+  padding-inline: 0;
+  text-shadow: 0 1px 3px #000;
+}
+.screen .dismiss {
+  background: #12131688;
+}
+.screen[open] .screen-titlebar .parody-label {
+  font-weight: 550;
+  letter-spacing: 0.02em;
+}
+@media (max-width: 900px) {
+  .bench th,
+  .bench td {
+    padding: 16px 6px;
+  }
+  .bench tbody th {
+    width: 42%;
+  }
+}
+@media (max-width: 740px) {
+  .bench,
+  .bench tbody {
+    display: block;
+    width: 100%;
+  }
+  .bench thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  .bench tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px 10px;
+    border-top: 1px solid #ffffff36;
+    padding: 20px 0;
+  }
+  .bench tr > :is(th, td) {
+    display: block;
+    border: none;
+    padding: 0;
+    line-height: 1.45;
+  }
+  .bench tbody tr th {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .bench tbody th a {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .bench .baseline {
+    width: auto;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .bench .baseline span {
+    margin: 0;
+  }
+  .bench td:last-child {
+    width: auto;
+    white-space: normal;
+  }
+  .bench .memor-score:before,
+  .bench td:last-child:before {
+    display: block;
+    color: #b8b8b6;
+    font: 400 var(--type-label)/1.45 var(--type-ui);
+    content: "Memor 6B";
+  }
+  .bench td:last-child:before {
+    content: "Difference";
+  }
+  .bench tr:last-child {
+    border-bottom: 1px solid #ffffff36;
+  }
+  .bench-note a {
+    margin: 0;
+    min-height: 44px;
+  }
+  #results .intro {
+    margin-bottom: 24px;
+  }
+  .screen[open] {
+    width: 100%;
+    max-width: 100%;
+  }
+  .screen[open] video {
+    border-radius: 0;
+  }
+  .screen .screen-titlebar {
+    padding-inline: 12px;
+    gap: 9px;
+  }
+  #teaser-result {
+    flex: 1 1 110px;
+    line-height: 1.35;
+    padding-block: 8px;
+  }
+  .inline-controls {
+    column-gap: 12px;
+  }
+  .inline-controls #overview-full {
+    justify-content: center;
+    min-width: 44px;
+  }
+}
+@media (max-width: 460px) {
+  .inline-controls #overview-full .full-word {
+    display: none;
+  }
+  .inline-controls #overview-full svg {
+    width: 20px;
+    height: 20px;
+  }
+  .screen .screen-titlebar .parody-label {
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 360px) {
+  .bench tbody tr {
+    gap: 12px 6px;
+  }
+  .bench td:last-child span {
+    white-space: nowrap;
+  }
+}
+
+/* Keep every numeric column aligned; on small phones the values form two
+   pairs, not four columns of compressed type. */
+@media (max-width: 740px) {
+  #results .bench tbody tr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #results .bench tbody td {
+    width: auto;
+    text-align: left;
+    white-space: nowrap;
+  }
+  #results .bench tbody th a {
+    gap: 8px;
+  }
+  #results .bench .baseline span {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 540px) {
+  #results .bench tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  #results .bench td:nth-child(odd) {
+    text-align: right;
+  }
+  #results .bench tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+  #results .bench tbody td:nth-child(n) {
+    grid-column: 1/-1;
+  }
+  #results .bench tbody tr {
+    row-gap: 6px;
+  }
+  #results .bench tbody th {
+    margin-bottom: 7px;
+  }
+  #results .bench .difference span:not(.metric-direction) {
+    margin-left: -3px;
+  }
+  #results .bench .difference .metric-direction {
+    margin-left: 0;
+  }
+  #results .bench td:last-child:before {
+    margin-right: auto;
+  }
+}

@@ -1,0 +1,151 @@
+/* Cinema cue sheet: amber for the recorded walk, mint for the prediction.
+   One cut selector beside its source note, not another panel over the map.
+   Inter for controls, Plex for the live distance. Only the playhead moves. */
+.together-bar,
+.route-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 12px 0 0;
+}
+.route-options {
+  display: flex;
+  align-items: stretch;
+  background: #ffffff0c;
+  border: 1px solid #ffffff30;
+  border-radius: 28px;
+}
+.route-options button {
+  font-size: 14px;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  padding: 4px 16px;
+  border-radius: inherit;
+  min-height: 44px;
+  color: #deded8;
+}
+.route-options button:hover {
+  background: #ffffff14;
+}
+.route-options [aria-pressed="true"] {
+  color: #8ef4c6;
+  background: #57edab18;
+  box-shadow: inset 0 0 0 1px #57edab;
+}
+.route-options [data-timeline="walk"] {
+  color: #ffca85;
+}
+.route-options [data-timeline="replan"] {
+  color: #8ef4c6;
+}
+.route-options [data-timeline="walk"][aria-pressed="true"] {
+  background: #ff9b3918;
+  box-shadow: inset 0 0 0 1px var(--amber);
+}
+.filmstrip.is-replan {
+  --amber: #57edab;
+}
+.route-source {
+  flex: 1 1 320px;
+  color: #d2d3da;
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.route-readout {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #090a0df5;
+  color: #9bf5ce;
+  font: 14px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .route-options {
+    width: 100%;
+  }
+  .route-options button {
+    flex: 1 0 auto;
+    padding-inline: 4px;
+    font-size: clamp(12px, 3.5vw, 14px);
+  }
+  .route-source {
+    font-size: 13px;
+  }
+  .route-readout {
+    left: 4px;
+    bottom: 4px;
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 480px) and (max-height: 680px) {
+  dialog.theater-3d {
+    padding: 8px;
+  }
+  .theater-3d .orbit-hint {
+    display: none;
+  }
+  .theater-3d .airport-bar,
+  .theater-3d .filmstrip {
+    padding: 0;
+    margin-top: 4px;
+  }
+  .theater-3d .together-bar,
+  .theater-3d .route-bar {
+    padding-top: 4px;
+    gap: 4px;
+  }
+}
+@media (max-height: 540px) {
+  dialog.theater-3d {
+    padding: 4px 12px;
+  }
+  .theater-3d .airport-bar {
+    gap: 4px;
+    margin-top: 0;
+    padding: 0;
+  }
+  .theater-3d .layers,
+  .theater-3d .tools,
+  .theater-3d .route-options {
+    width: auto;
+    gap: 0;
+  }
+  .theater-3d .layers button,
+  .theater-3d .tools button,
+  .theater-3d .route-options button {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .theater-3d .tools [data-zoom] {
+    font-size: 20px;
+  }
+  .theater-3d .filmstrip {
+    margin-top: 0;
+    min-height: 44px;
+  }
+  .theater-3d .viewfinder {
+    width: 104px;
+  }
+  .theater-3d .input-index {
+    font-size: 9px;
+    padding: 4px;
+    text-align: center;
+  }
+  .theater-3d .together-bar,
+  .theater-3d .route-bar {
+    gap: 4px 12px;
+    padding-top: 4px;
+  }
+  .theater-3d .route-source {
+    font-size: 12px;
+    flex-basis: 220px;
+  }
+}

@@ -1,0 +1,307 @@
+/* Swiss film programme: keep the opening's warm paper, ink and rust.
+   The paper's four proof marks connect Inter names to a running key, not a
+   grid of profile cards. A fixed heading and Plex labels frame the reading
+   column; Manrope sets the alternate captions. Cut between takes, no motion. */
+.byline {
+  min-width: 0;
+}
+#people {
+  gap: 0.5em 0.92em;
+}
+#people a::before {
+  inset-block: -0.24em;
+}
+#people sup {
+  font-size: 0.72em;
+}
+.credit-mark {
+  color: var(--rust);
+  font:
+    600 1em/1 Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: 0;
+}
+#people .credit-mark {
+  margin-left: 0.14em;
+  font-size: 0.88em;
+  vertical-align: 0.18em;
+  line-height: 0;
+}
+.byline .affiliations {
+  margin-top: 12px;
+  row-gap: 4px;
+}
+.credit-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.credit-links button {
+  margin: -8px 0 -4px;
+}
+#memes {
+  color: var(--rust);
+  font-weight: 560;
+}
+.credit-links button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .credit-links {
+    margin-left: 0;
+  }
+}
+.credit-links button:focus-visible,
+.credit-switch button:focus-visible {
+  outline-offset: 0;
+}
+.roles-line button:focus-visible {
+  outline-offset: -1px;
+}
+.roles-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.15em;
+  margin-top: 4px;
+  font:
+    450 clamp(0.8125rem, 0.92vw, 0.875rem)/1.35 Inter,
+    Arial,
+    sans-serif;
+  color: var(--shade);
+}
+.roles-line button {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-block: 4px;
+  letter-spacing: -0.018em;
+  text-align: left;
+  text-wrap: balance;
+}
+.byline [data-credit].credit-match,
+.roles-line button:is(:hover, :focus-visible) {
+  color: var(--rust);
+}
+.roles-line button:is(:hover, :focus-visible) span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 700px) {
+  #people {
+    font-size: clamp(0.8125rem, 3.55vw, 0.875rem);
+    gap: 8px 12px;
+  }
+  .byline .affiliations {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 440px) {
+  .byline .affiliations {
+    column-gap: 8px;
+  }
+  .roles-line {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: start;
+  }
+  .roles-line .credit-mark {
+    width: 0.65em;
+    flex-shrink: 0;
+  }
+}
+
+/* Only the active statement scrolls. Close, title and both choices remain in reach. */
+#people-dialog {
+  --credit-pad: clamp(16px, 5vw, 40px);
+  width: min(94vw, 708px);
+  height: min(90vh, 844px);
+  height: min(90dvh, 844px);
+  padding: 0;
+  overflow: hidden;
+}
+#people-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#people-dialog .dismiss {
+  top: 16px;
+  right: 16px;
+}
+#people-heading {
+  margin: 0;
+  padding: 24px 72px 12px var(--credit-pad);
+  font-size: clamp(1.5rem, 6vw, 2.125rem);
+}
+.credit-switch {
+  display: flex;
+  flex-shrink: 0;
+  gap: 24px;
+  padding-inline: var(--credit-pad);
+  border-bottom: 1px solid var(--rule);
+}
+.credit-switch button {
+  font-weight: 550;
+  font-size: 0.9375rem;
+  min-height: 44px;
+  color: var(--shade);
+  border-bottom: 2px solid transparent;
+}
+.credit-switch button[aria-selected="true"] {
+  color: var(--ink);
+  border-color: var(--rust);
+}
+.credit-switch button:hover {
+  color: var(--rust);
+}
+.credit-text {
+  flex: 1;
+  padding: 20px var(--credit-pad) 36px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--rule) transparent;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+.credit-text:focus-visible {
+  outline-offset: -4px;
+}
+#people-dialog .credit-source {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  margin-bottom: 20px;
+}
+.credit-text section + section {
+  margin-top: 24px;
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+}
+#people-dialog h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 400 0.8125rem/1.4 var(--mono);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin: 0 0 12px;
+}
+#people-dialog h3 .credit-mark {
+  font-size: 1.15em;
+}
+#people-dialog .credit-text p:not(.credit-source) {
+  color: var(--ink);
+  line-height: 1.65;
+}
+.credit-text p + p {
+  margin-top: 12px;
+}
+.credit-text strong {
+  font-weight: 620;
+}
+#credit-meme {
+  padding-top: 12px;
+}
+.meme-controls,
+.meme-transport {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-inline: auto;
+  max-width: 480px;
+  justify-content: space-between;
+}
+.meme-controls {
+  margin-bottom: 12px;
+}
+.meme-controls button,
+.meme-controls select,
+#meme-play {
+  height: 44px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+  color: var(--ink);
+}
+.meme-controls button {
+  width: 44px;
+  flex: none;
+  font-size: 20px;
+}
+.meme-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: 0 14px;
+  font:
+    600 16px Manrope,
+    Arial,
+    sans-serif;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+.meme-controls button:hover,
+#meme-play:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+#meme-screen {
+  max-width: clamp(212px, 90dvh - 248px, 460px);
+  margin: auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--night);
+  border-radius: 9px;
+}
+#meme-screen video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.meme-transport {
+  margin: 8px auto;
+  max-width: min(100%, 460px);
+  font-size: 14px;
+}
+#meme-count {
+  color: var(--shade);
+  font: 13px var(--mono);
+}
+#meme-play {
+  min-width: 86px;
+  height: 40px;
+  font-size: 14px;
+}
+@media (max-width: 400px) {
+  .meme-controls {
+    gap: 4px;
+  }
+  .meme-controls select {
+    font-size: 14px;
+    padding: 0 6px;
+  }
+}
+@media (max-height: 480px) {
+  #people-heading {
+    padding-block: 12px 0;
+    font-size: 1.5rem;
+  }
+  #people-dialog .dismiss {
+    top: 8px;
+  }
+}
+
+#people-dialog:has(#credit-meme:not([hidden])) {
+  height: min(92dvh, 730px);
+  width: min(94vw, 568px);
+}
+#meme-screen {
+  touch-action: pan-y;
+}
+.meme-transport {
+  margin-top: 10px;
+}

@@ -1,0 +1,393 @@
+/* Swiss programme, continued. Warm paper and rust locate the current chapter;
+   one Inter hierarchy, the project's margin rail and a single moving rule. */
+:root {
+  --font: Inter, sans-serif;
+  --read: var(--font);
+  --ui: var(--font);
+  --display: var(--font);
+  --mono: var(--font);
+  --type-display: var(--font);
+  --type-prose: var(--font);
+  --type-ui: var(--font);
+  --type-mono: var(--font);
+  --heading: var(--type-title);
+  --body-size: var(--type-text);
+  --label: var(--type-label);
+  --bar: 70px;
+  --gutter: clamp(24px, 5vw, 96px);
+  --rust: var(--accent);
+  --rule: var(--line);
+  --shade: var(--muted);
+  --offset: 0px;
+  scroll-padding-top: var(--bar);
+}
+@media (max-width: 960px) {
+  :root {
+    --bar: 62px;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --gutter: 6vw;
+  }
+}
+@media (min-width: 1360px) {
+  .guide-open {
+    --offset: var(--rail);
+    --gutter: var(--page-gap);
+  }
+}
+body .layout,
+body > main.home-page,
+.guide-open body > main.home-page {
+  display: block;
+  width: min(1440px, calc(100% - var(--offset) - 2 * var(--gutter)));
+  margin: 0 auto 0
+    max(
+      calc(var(--offset) + var(--gutter)),
+      calc((100% + var(--offset) - 1440px) / 2)
+    );
+  padding: clamp(28px, 3.35vw, 66px) 0 44px;
+}
+main {
+  overflow-wrap: anywhere;
+}
+main
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    li,
+    button,
+    input,
+    select,
+    table,
+    code,
+    summary,
+    figcaption
+  ),
+body .bar,
+#guide,
+#guide :is(a, kbd, .mono) {
+  font-family: var(--font);
+}
+main
+  :is(button, select, summary, th, td, small, .label, .bb-controls, .bb-status),
+#guide
+  :is(
+    kbd,
+    .mono,
+    .supp-search-count,
+    .supp-search-where,
+    .supp-search-snippet
+  ) {
+  font-size: var(--type-label);
+}
+main :is(img, video) {
+  max-width: 100%;
+}
+main :is(.table-scroll, .chart-scroll, .equation) {
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+main .bb-controls select {
+  max-width: 100%;
+}
+main.home-page .quick-overview {
+  width: 100%;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+.bar .navrow,
+.bar .resources,
+.bar .resources a,
+.bar .home {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bar .navrow {
+  width: min(calc(100% - 2 * var(--gutter)), 1440px);
+  height: calc(var(--bar) - 1px);
+  margin-inline: auto;
+  gap: clamp(16px, 2vw, 36px);
+}
+.bar .quick {
+  gap: clamp(16px, 1.65vw, 28px);
+}
+.bar .quick::before,
+.bar .short-read {
+  display: none;
+}
+.bar .resources {
+  margin-left: auto;
+  gap: clamp(16px, 2vw, 36px);
+}
+.bar :is(a, button),
+#guide a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.bar :is(a, button) {
+  white-space: nowrap;
+  min-height: 44px;
+}
+.bar :is(a, button):hover,
+#guide a:is(.active, .current, :hover) {
+  color: var(--accent);
+}
+.bar button,
+.curtain {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.bar button {
+  background: transparent;
+}
+.bar .solid {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 20px;
+  border-radius: 24px;
+  min-height: 42px;
+}
+.bar .solid:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+.bar svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 19px;
+  height: 19px;
+}
+.bar .pace {
+  height: 1px;
+  bottom: 0;
+}
+#guide {
+  padding: 0;
+  margin: 0;
+  max-height: none;
+  align-items: stretch;
+  gap: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+#guide .guide-head {
+  padding-top: 20px;
+}
+#guide .lookup {
+  margin: 0;
+  color: var(--ink);
+  gap: 7px;
+}
+#guide .lookup svg {
+  width: 18px;
+}
+#guide .lookup input {
+  height: 44px;
+}
+#guide .lookup input::placeholder {
+  color: currentColor;
+  opacity: 0.72;
+}
+#guide .guide-scroll .mono {
+  text-transform: none;
+  opacity: 0.72;
+  letter-spacing: 0.035em;
+}
+#guide .mono a {
+  min-height: 0;
+  padding: 0;
+}
+#guide ol {
+  display: block;
+  columns: auto;
+}
+#guide li a {
+  padding: 5px 0;
+  align-items: baseline;
+}
+#guide .secnum {
+  flex: none;
+}
+#guide ol ol a {
+  padding-left: 26px;
+  color: var(--muted);
+  min-height: 32px;
+}
+#guide ol ol a:is(.active, :hover) {
+  color: var(--accent);
+}
+#guide .supp-search-results {
+  position: static;
+  padding: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+#guide .supp-search-results:not([hidden]) + .guide-list {
+  display: none;
+}
+#guide .supp-search-results a {
+  padding: 12px 0;
+}
+#guide .supp-search-where {
+  color: var(--accent);
+}
+#guide .supp-search-snippet {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1360px) {
+  .guide-open .bar .navrow {
+    width: auto;
+    margin: 0 var(--page-gap) 0 clamp(18px, 1.6vw, 28px);
+  }
+  .guide-open .bar .quick {
+    margin-left: calc(var(--rail) - 152px);
+  }
+}
+@media (max-width: 1359px) {
+  #guide {
+    width: min(380px, 94vw);
+  }
+  #guide li a,
+  #guide li ol a {
+    min-height: 44px;
+    align-items: center;
+  }
+  .guide-open .contents-toggle svg {
+    transform: rotate(90deg);
+  }
+}
+@media (max-width: 1120px) {
+  .bar .quick {
+    display: flex;
+  }
+  .bar .quick a:not([href$="#memeor"], [href$="#quest"], [href$="#films"]) {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  .bar .quick a:not([href$="#memeor"]),
+  .bar .search-open span {
+    display: none;
+  }
+  .bar .navrow,
+  .bar .resources {
+    gap: 12px;
+  }
+  .bar .search-open {
+    width: 36px;
+    justify-content: center;
+  }
+}
+@media (max-width: 700px) {
+  .bar .navrow {
+    width: calc(100% - 28px);
+  }
+  .bar .navrow,
+  .bar .resources {
+    gap: 9px;
+  }
+  .bar .solid {
+    padding-inline: 14px;
+  }
+  .bar .contents-toggle {
+    width: 36px;
+    flex: none;
+  }
+}
+@media (max-width: 470px) {
+  .bar .solid svg,
+  .bar .long-read {
+    display: none;
+  }
+  .bar .short-read {
+    display: inline;
+  }
+  .bar .navrow,
+  .bar .resources {
+    gap: 6px;
+  }
+  .bar .navrow {
+    width: calc(100% - 20px);
+  }
+  .bar .home,
+  .bar .home img {
+    width: 24px;
+    min-width: 24px;
+    height: auto;
+  }
+  .bar .contents-toggle {
+    width: 33px;
+  }
+  .bar .search-open {
+    width: 32px;
+  }
+}
+@media (max-width: 380px) {
+  .bar .quick {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .bar .resources > a:not(.solid) {
+    display: none;
+  }
+}
+/* Static navigation stays reachable without scripts, including on phones. */
+html:not(.enhanced, .embedded) #guide {
+  display: block;
+  position: static;
+  width: auto;
+  height: auto;
+}
+html:not(.enhanced) :is(.guide-head, .contents-toggle, .search-open) {
+  display: none;
+}
+/* A framed chapter has no independent viewport, navigation, or page margins. */
+html.embedded {
+  scroll-padding: 0;
+  scroll-behavior: auto;
+  overflow: clip;
+}
+.embedded body {
+  display: flow-root;
+  margin: 0;
+}
+.embedded
+  :is(.skip, .bar, #guide, .curtain, .crumb, .section-mark, .reader-footer) {
+  display: none !important;
+}
+.embedded body :is(.layout, main.home-page) {
+  display: flow-root;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+.embedded main {
+  display: flow-root;
+}
+.embedded main [tabindex="-1"]:focus {
+  outline: none;
+}
+@media print {
+  .bar,
+  #guide,
+  .curtain {
+    display: none !important;
+  }
+  :root {
+    --offset: 0px;
+  }
+}

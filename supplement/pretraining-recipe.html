@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A. Pretraining recipe | Memor supplementary material</title>
+<link rel="stylesheet" href="assets/supplement.css">
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../images/icon.svg"><meta name="theme-color" content="#f6f5ee">
+<link rel="stylesheet" href="../reader.css">
+<link rel="stylesheet" href="../typography.css">
+<link rel="stylesheet" href="assets/extension.css">
+<script>if (window.frameElement?.hasAttribute('data-memor-chapter')) document.documentElement.classList.add('embedded');</script>
+<link rel="icon" href="../images/memor.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../images/memor-touch.png">
+<link rel="stylesheet" href="../header.css">
+</head>
+<body class="section-page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+    <div class="wrap navrow">
+      <a class="home" href="../index.html#overview" aria-label="Memor home"><img src="../images/icon.svg" width="28" height="28" alt=""></a>
+      <button class="contents-toggle" aria-controls="guide" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h16"/></svg><span>Contents</span></button>
+      <div class="quick"><a href="../index.html#memory">Explore in 3D</a><a href="../index.html#method">Method</a><a href="../index.html#films">Tasks</a><a href="../index.html#scaling">Results &amp; scaling</a><a href="../index.html#quest">Demo</a><a href="../index.html#memeor">Memeor</a></div>
+      <div class="resources">
+        <button class="search-open" aria-label="Search the supplement" aria-controls="guide"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
+        <a class="supplement-link" href="index.html">Supplement</a>
+        <a class="project-link" href="https://github.com/facebookresearch/memor" target="_blank" rel="noopener">Code</a>
+        <a class="project-link" href="https://huggingface.co/facebook/memor" target="_blank" rel="noopener">Weights</a>
+        <a class="solid" href="../assets/memor_paper.pdf" target="_blank" rel="noopener"><span class="long-read">Read paper</span><span class="short-read">Paper</span> <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </div>
+    <div class="pace" aria-hidden="true"></div>
+  </header>
+  <button tabindex="-1" class="curtain" aria-label="Close contents" hidden></button>
+<div class="layout">
+<header class="crumb"><a href="index.html">Supplement</a><span>Chapter A</span></header>
+<aside id="guide" class="toc" aria-label="Research chapters">
+  <div class="guide-head"><label class="supp-search lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" autocomplete="off" placeholder="Search Memor" aria-label="Search the supplement" aria-expanded="false"><kbd>/</kbd></label></div>
+  <div class="guide-scroll"><div class="guide-list"><p class="mono"><a href="index.html">Research chapters</a></p>
+<ol id="chapters">
+<li><a href="pretraining-recipe.html" class="current" aria-current="page"><span class="secnum">A.</span> Pretraining recipe</a><ol><li><a href="#pr-stages">Stages</a></li><li><a href="#pr-loss">Loss</a></li><li><a href="#pr-view-sampling">View sampling</a></li><li><a href="#pr-camera-models">Images and cameras</a></li><li><a href="#pr-optimization">Optimization</a></li><li><a href="#pr-implementation">Training at scale</a></li><li><a href="#pr-head">Linear and DPT heads</a></li><li><a href="#pr-tdx">TDX benchmarking after each stage</a></li><li><a href="#references">References</a></li></ol></li>
+<li><a href="data-overview.html"><span class="secnum">B.</span> Data overview</a></li>
+<li><a href="modeling-ablations.html"><span class="secnum">C.</span> Modeling ablations</a></li>
+<li><a href="architecture-comparisons.html"><span class="secnum">D.</span> Architecture comparisons</a></li>
+<li><a href="scaling-studies.html"><span class="secnum">E.</span> Scaling studies</a></li>
+<li><a href="benchmark-breakdowns.html"><span class="secnum">F.</span> Benchmark breakdowns</a></li>
+<li><a href="online-memory.html"><span class="secnum">G.</span> Online memory</a></li>
+<li><a href="learned-world-frame.html"><span class="secnum">H.</span> Learned world frame</a></li>
+<li><a href="tracking.html"><span class="secnum">I.</span> 4D tracking</a></li>
+<li><a href="language-grounding.html"><span class="secnum">J.</span> 3D language grounding</a></li>
+<li><a href="robot-navigation.html"><span class="secnum">K.</span> Robot navigation</a></li>
+<li><a href="view-synthesis.html"><span class="secnum">L.</span> View synthesis</a></li>
+<li><a href="limitations.html"><span class="secnum">M.</span> Limitations</a></li>
+<li><a href="extended-related-work.html"><span class="secnum">N.</span> Extended related work</a></li>
+<li><a href="smerf.html">SMERF home navigation</a></li>
+</ol>
+  </div></div>
+</aside>
+<main id="content" tabindex="-1">
+<section id="pretraining-recipe" data-section-title="Pretraining recipe">
+<h2><span class="secnum">A.</span> Pretraining recipe</h2>
+<p>
+Memor is pretrained once, for pose and geometry, and its frozen backbone serves all downstream tasks in the main results of the paper.
+Training runs in five stages that grow the context from 8 to 1,024 views (<a href="#tab-a1">Table A1</a>), with one loss on up-to-scale pointmaps, rays, relative poses, and metric scale (<a href="#pr-loss">Loss</a>) and with views sampled by covisibility within each scene (<a href="#pr-view-sampling">View sampling</a>).
+The stages take 513K updates, 3.62B images, and 2.42T patch tokens, or 426 hours on 128 GB300 GPUs (54.5K GPU-hours).
+This section gives the settings of this final run; <a href="modeling-ablations.html">Modeling ablations</a> gives the smaller-scale experiments behind them.
+</p>
+
+<h3 id="pr-stages">Stages</h3>
+<p>
+Each stage adds one capability and starts from the final weights of the previous one.
+Stages 1 and 2 train all modules bidirectionally on 2&ndash;8 and then 2&ndash;64 views; these short sequences are cheap, so the two stages process 47% of all images with 39% of the GPU-hours.
+Stage 3, readout forcing, freezes the image encoder <i>E</i> and the decoders and trains only the memory transformer <i>W</i>, encoding half of the sequences bidirectionally and half causally in up to 32 chunks.
+Because the same frozen decoders must read both memories, <i>W</i> learns one representation for offline and online use (<a href="online-memory.html">Online memory</a>).
+At ablation scale, readout forcing improves pose AUC@5 over training all modules by 0.6 points bidirectionally and 1.0 online (<a href="modeling-ablations.html#ma-readout">Modeling ablations, Readout forcing</a>).
+Stage 4 trains all modules again on up to 128 views with dynamic sparse global attention, and Stage 5 extends the context to 1,024 views, or about 1M tokens.
+</p>
+<figure class="table" id="tab-a1">
+<figcaption><span class="label">Table A1.</span> <b>Five stages grow the training context from 8 to 1,024 views.</b>
+Each update draws one view count uniformly from the listed range; Stage 5 raises its upper limit during training.
+From Stage 3 on, half of the sequences are encoded causally in up to the listed number of chunks, of at least 16 views each in Stage 5.
+Sparse attention applies from 32 views on and attends to the top <i>k</i> groups of 64 memory tokens.
+Images count input views, tokens count image patch tokens, and hours count active training on 128 GB300 GPUs.</figcaption>
+<div class="table-scroll"><table class="booktabs">
+<thead>
+<tr><th>Stage</th><th>Views</th><th>Causal<br>chunks</th><th>Sparse<br>attention <i>k</i></th><th>Frozen</th><th>Updates</th><th>Images</th><th>Tokens</th><th>Hours</th><th>GPU-hours</th></tr>
+</thead>
+<tbody>
+<tr><th>1</th><td>2&ndash;8</td><td>none</td><td>none</td><td>none</td><td>130K</td><td>803M</td><td>517B</td><td>66.1</td><td>8,465</td></tr>
+<tr><th>2</th><td>2&ndash;64</td><td>none</td><td>none</td><td>none</td><td>154K</td><td>906M</td><td>604B</td><td>98.9</td><td>12,654</td></tr>
+<tr><th>3</th><td>2&ndash;64</td><td>32</td><td>none</td><td><i>E</i>, decoders</td><td>100K</td><td>589M</td><td>392B</td><td>67.0</td><td>8,577</td></tr>
+<tr><th>4</th><td>2&ndash;128</td><td>64</td><td>64</td><td>none</td><td>99K</td><td>906M</td><td>621B</td><td>128.0</td><td>16,385</td></tr>
+<tr><th>5</th><td>2&ndash;1,024</td><td>32</td><td>64 / 128</td><td>none</td><td>30K</td><td>412M</td><td>286B</td><td>65.7</td><td>8,406</td></tr>
+<tr class="total"><th>Total</th><td></td><td></td><td></td><td></td><td>513K</td><td>3.62B</td><td>2.42T</td><td>425.7</td><td>54,488</td></tr>
+</tbody>
+</table></div>
+</figure>
+<p>
+All modules start from DINOv3.
+Stage 1 initializes <i>E</i>, <i>W</i>, and the decoders from the 40 blocks of the 7B <a class="cite" href="#bib-SimeoVSBOJKSYRMHWWDMSRVTBCMJLB2025" data-cite="SimeoVSBOJKSYRMHWWDMSRVTBCMJLB2025">DINOv3</a> model: <i>E</i> from the first 20, <i>W</i> from the next 16, and the decoders from the last 4.
+The resulting backbone, <i>E</i> and <i>W</i>, has 6.3B parameters, and the model has 8.2B with its decoders.
+</p>
+<p>
+The later stages change how attention reads the memory.
+Stage 3 adds layer-specific projections that map the stored memory tokens to keys and values in every global attention layer, as rolling causal encoding requires; they train at ten times the learning rate of <i>W</i>.
+From 32 views on, Stage 4 makes global attention sparse: each query attends only to the 64 groups of 64 memory tokens whose mean keys score highest, and Stage 5 uses 128 groups above 128 views (<a href="modeling-ablations.html#ma-sparse-attention">Modeling ablations, Sparse attention</a>).
+The decoders read the memory sparsely during the first 75K updates of Stage 4 and densely during its last 24K.
+Stage 5 caps sequences at 128 views until update 8,500 and then raises the cap by 128 views every 2,500 updates, reaching 1,024 views at update 23,500.
+</p>
+
+<h3 id="pr-loss">Loss</h3>
+<p>
+The loss never assumes a reference view.
+Memor predicts poses in the latent frame of its memory, so every term compares quantities that do not depend on that frame: pointmaps, ray directions, and normals in each view's camera frame; relative poses and composed pointmaps between pairs of views, as in <a class="cite" href="#bib-WangZZCZLCPSH2025" data-cite="WangZZCZLCPSH2025">&pi;<sup>3</sup></a>; and one metric scale per sequence.
+Since no term fixes the latent frame, the model learns where to place it; <a href="learned-world-frame.html">Learned world frame</a> analyzes where it does.
+</p>
+<p>
+The terms follow the loss of <a class="cite" href="#bib-KeethMSPZFKZWALLRRRSK2026" data-cite="KeethMSPZFKZWALLRRRSK2026">MapAnything</a> on log-normalized quantities, with plain Euclidean distances in place of its adaptive robust loss and without its confidence weighting:
+</p>
+<div class="equation" id="eq-a1"><math display="block"><mtable displaystyle="true" columnspacing="0"><mtr><mtd style="text-align:right"><mrow><mi>ℒ</mi><mo>=</mo><mrow></mrow></mrow></mtd><mtd style="text-align:left"><mrow><msub><mi>λ</mi><mi>pm</mi></msub><msub><mi>ℒ</mi><mi>pm</mi></msub><mo>+</mo><msub><mi>λ</mi><mi>ray</mi></msub><msub><mi>ℒ</mi><mi>ray</mi></msub><mo>+</mo><msub><mi>λ</mi><mi mathvariant="normal">n</mi></msub><msub><mi>ℒ</mi><mi mathvariant="normal">n</mi></msub><mo>+</mo><msub><mi>λ</mi><mi mathvariant="normal">q</mi></msub><msub><mi>ℒ</mi><mi mathvariant="normal">q</mi></msub></mrow></mtd><mtd style="text-align:right"><mrow></mrow></mtd><mtd style="text-align:left"><mrow><mspace width="2em"/><mtext>per view</mtext></mrow></mtd></mtr><mtr><mtd style="text-align:right"><mrow></mrow></mtd><mtd style="text-align:left"><mrow><mspace width="1em"/><mo>+</mo><msub><mi>λ</mi><mi>cpm</mi></msub><msub><mi>ℒ</mi><mi>cpm</mi></msub><mo>+</mo><msub><mi>λ</mi><mi>rot</mi></msub><msub><mi>ℒ</mi><mi>rot</mi></msub><mo>+</mo><msub><mi>λ</mi><mi mathvariant="normal">t</mi></msub><msub><mi>ℒ</mi><mi mathvariant="normal">t</mi></msub></mrow></mtd><mtd style="text-align:right"><mrow></mrow></mtd><mtd style="text-align:left"><mrow><mspace width="2em"/><mtext>per ordered view pair</mtext></mrow></mtd></mtr><mtr><mtd style="text-align:right"><mrow></mrow></mtd><mtd style="text-align:left"><mrow><mspace width="1em"/><mo>+</mo><msub><mi>λ</mi><mi mathvariant="normal">s</mi></msub><msub><mi>ℒ</mi><mi mathvariant="normal">s</mi></msub></mrow></mtd><mtd style="text-align:right"><mrow></mrow></mtd><mtd style="text-align:left"><mrow><mspace width="2em"/><mtext>per sequence</mtext></mrow></mtd></mtr></mtable></math><span class="eqno">(A1)</span></div>
+<p>
+We set the weights <i>&lambda;</i> of each stage from an analysis of gradient magnitudes, so that the geometry and pose terms pull the model about equally, while the scale and normal terms stay smaller (<a href="#tab-a2">Table A2</a>).
+</p>
+<p>
+One normalization and one alignment per sequence make the loss independent of the predicted scale.
+Let <math><msub><mover accent="true"><mi>𝐱</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>v</mi><mi>u</mi></mrow></msub></math> and <math><msub><mi>𝐱</mi><mrow><mi>v</mi><mi>u</mi></mrow></msub></math> be the predicted and ground-truth points of pixel <i>u</i> of view <i>v</i> in its camera frame, <math><msub><mover accent="true"><mi>d</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>v</mi><mi>u</mi></mrow></msub></math> and <math><msub><mi>d</mi><mrow><mi>v</mi><mi>u</mi></mrow></msub></math> their depths, and <math><mover accent="true"><mi>z</mi><mo stretchy="false">ˆ</mo></mover></math> and <math><mi>z</mi></math> their mean norms over the valid pixels of the sequence.
+Dividing the predicted points by <math><mover accent="true"><mi>z</mi><mo stretchy="false">ˆ</mo></mover></math>, which is computed from the prediction itself and is not detached, makes the loss invariant to the overall scale of the prediction.
+As in &pi;<sup>3</sup>, a residual scale <i>s</i>, the L1-optimal scale between the normalized depths, then aligns the normalized prediction with the ground truth:
+</p>
+<div class="equation" id="eq-a2"><math display="block"><mrow><mi>s</mi><mo>=</mo><mi>sg</mi><mspace width="0.167em"/><mrow><mo stretchy="true">(</mo><munder><mi>argmin</mi><mi>σ</mi></munder><mspace width="0.167em"/><munder><mo largeop="true" movablelimits="true">∑</mo><mrow><mo stretchy="false">(</mo><mi>v</mi><mo>,</mo><mi>u</mi><mo stretchy="false">)</mo><mo>∈</mo><mi>𝒮</mi></mrow></munder><mrow><mo stretchy="true">|</mo><mfrac><mrow><mi>σ</mi><msub><mover accent="true"><mi>d</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>v</mi><mi>u</mi></mrow></msub></mrow><mover accent="true"><mi>z</mi><mo stretchy="false">ˆ</mo></mover></mfrac><mo>−</mo><mfrac><msub><mi>d</mi><mrow><mi>v</mi><mi>u</mi></mrow></msub><mi>z</mi></mfrac><mo stretchy="true">|</mo></mrow><mo stretchy="true">)</mo></mrow><mo>,</mo></mrow></math><span class="eqno">(A2)</span></div>
+<p>
+where sg stops the gradient and <math><mi>𝒮</mi></math> holds up to 4,096 sampled pixels; sequences without depth use the lengths of the relative camera translations in place of depths.
+Points and translations are compared after the log-normalization of MapAnything, which compresses distant points so that far geometry does not dominate the loss:
+</p>
+<div class="equation" id="eq-a3"><math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>𝐱</mi><mrow><mo stretchy="false">‖</mo><mi>𝐱</mi><mo stretchy="false">‖</mo></mrow></mfrac><mi>log</mi><mspace width="0.167em"/><mrow><mo stretchy="true">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false">‖</mo><mi>𝐱</mi><mo stretchy="false">‖</mo><mo stretchy="true">)</mo></mrow><mo>.</mo></mrow></math><span class="eqno">(A3)</span></div>
+<p>
+The per-view terms compare points, rays, and surface orientation, and keep the predicted quaternions near unit norm:
+</p>
+<div class="equation" id="eq-a4"><math display="block"><mtable displaystyle="true" columnspacing="0"><mtr><mtd style="text-align:right"><msub><mi>ℒ</mi><mi>pm</mi></msub></mtd><mtd style="text-align:left"><mrow><mo>=</mo><munder><mi>mean</mi><mrow><mo stretchy="false">(</mo><mi>v</mi><mo>,</mo><mi>u</mi><mo stretchy="false">)</mo><mo>∈</mo><mi mathvariant="normal">Ω</mi><mo>′</mo></mrow></munder><mspace width="0.167em"/><mrow><mo stretchy="true">‖</mo><mi>f</mi><mrow><mo stretchy="true">(</mo><mfrac><mrow><mi>s</mi><msub><mover accent="true"><mi>𝐱</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>v</mi><mi>u</mi></mrow></msub></mrow><mover accent="true"><mi>z</mi><mo stretchy="false">ˆ</mo></mover></mfrac><mo stretchy="true">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true">(</mo><mfrac><msub><mi>𝐱</mi><mrow><mi>v</mi><mi>u</mi></mrow></msub><mi>z</mi></mfrac><mo stretchy="true">)</mo></mrow><mo stretchy="true">‖</mo></mrow><mo>,</mo><mspace width="2em"/><msub><mi>ℒ</mi><mi>ray</mi></msub><mo>=</mo><munder><mi>mean</mi><mrow><mo stretchy="false">(</mo><mi>v</mi><mo>,</mo><mi>u</mi><mo stretchy="false">)</mo><mo>∈</mo><mi mathvariant="normal">Ω</mi></mrow></munder><mspace width="0.167em"/><mrow><mo stretchy="true">‖</mo><msub><mover accent="true"><mi>𝐫</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>v</mi><mi>u</mi></mrow></msub><mo>−</mo><msub><mi>𝐫</mi><mrow><mi>v</mi><mi>u</mi></mrow></msub><mo stretchy="true">‖</mo></mrow><mo>,</mo></mrow></mtd></mtr><mtr><mtd style="text-align:right"><msub><mi>ℒ</mi><mi mathvariant="normal">n</mi></msub></mtd><mtd style="text-align:left"><mrow><mo>=</mo><munder><mi>mean</mi><mrow><mo stretchy="false">(</mo><mi>v</mi><mo>,</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></munder><mspace width="0.167em"/><mi>min</mi><mspace width="0.167em"/><mrow><mo stretchy="true">(</mo><mi>max</mi><mspace width="0.167em"/><mrow><mo stretchy="true">(</mo><mo>∠</mo><mo stretchy="false">(</mo><msub><mover accent="true"><mi>𝐧</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>v</mi><mi>k</mi></mrow></msub><mo>,</mo><msub><mi>𝐧</mi><mrow><mi>v</mi><mi>k</mi></mrow></msub><mo stretchy="false">)</mo><mo>,</mo><msup><mn>1</mn><mo>∘</mo></msup><mo stretchy="true">)</mo></mrow><mo>,</mo><msup><mn>90</mn><mo>∘</mo></msup><mo stretchy="true">)</mo></mrow><mo>,</mo><mspace width="2em"/><msub><mi>ℒ</mi><mi mathvariant="normal">q</mi></msub><mo>=</mo><munder><mi>mean</mi><mi>v</mi></munder><mspace width="0.167em"/><mi>max</mi><mspace width="0.167em"/><msup><mrow><mo stretchy="true">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>−</mo><mo stretchy="false">‖</mo><msub><mover accent="true"><mi>𝐪</mi><mo stretchy="false">ˆ</mo></mover><mi>v</mi></msub><mo stretchy="false">‖</mo><mo stretchy="true">)</mo></mrow><mn>2</mn></msup><mo>.</mo></mrow></mtd></mtr></mtable></math><span class="eqno">(A4)</span></div>
+<p>
+Here <math><mi mathvariant="normal">Ω</mi></math> holds the supervised valid pixels and <math><mrow><mi mathvariant="normal">Ω</mi><mo>′</mo></mrow></math> drops the 5% largest residuals of each view from it.
+The rays <math><msub><mover accent="true"><mi>𝐫</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>v</mi><mi>u</mi></mrow></msub></math> and <math><msub><mi>𝐫</mi><mrow><mi>v</mi><mi>u</mi></mrow></msub></math> are unit directions, so they need no normalization.
+The normals <math><msub><mover accent="true"><mi>𝐧</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>v</mi><mi>k</mi></mrow></msub></math> and <math><msub><mi>𝐧</mi><mrow><mi>v</mi><mi>k</mi></mrow></msub></math> belong to the triangles of predicted and ground-truth points in every 2&times;2-pixel neighborhood <i>k</i>, skipping ground-truth depth discontinuities and the 10% most degenerate triangles of each view, and <math><msub><mover accent="true"><mi>𝐪</mi><mo stretchy="false">ˆ</mo></mover><mi>v</mi></msub></math> is the predicted pose quaternion of view <i>v</i> before normalization.
+</p>
+<p>
+The pair terms tie poses to geometry:
+</p>
+<div class="equation" id="eq-a5"><math display="block"><mtable displaystyle="true" columnspacing="0"><mtr><mtd style="text-align:right"><msub><mi>ℒ</mi><mi>cpm</mi></msub></mtd><mtd style="text-align:left"><mrow><mo>=</mo><munder><mi>mean</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.167em"/><mi>u</mi><mo>∈</mo><msub><mi mathvariant="normal">Ω</mi><mi>i</mi></msub><mo>′</mo></mrow></munder><mspace width="0.167em"/><mrow><mo stretchy="true">‖</mo><mi>f</mi><mrow><mo stretchy="true">(</mo><mfrac><mrow><mi>s</mi><mspace width="0.167em"/><mo stretchy="false">(</mo><msub><mover accent="true"><mi>R</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mover accent="true"><mi>𝐱</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>i</mi><mi>u</mi></mrow></msub><mo>+</mo><msub><mover accent="true"><mi>𝐭</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mover accent="true"><mi>z</mi><mo stretchy="false">ˆ</mo></mover></mfrac><mo stretchy="true">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true">(</mo><mfrac><msubsup><mi>𝐱</mi><mrow><mi>i</mi><mi>u</mi></mrow><mi>j</mi></msubsup><mi>z</mi></mfrac><mo stretchy="true">)</mo></mrow><mo stretchy="true">‖</mo></mrow><mo>,</mo></mrow></mtd></mtr><mtr><mtd style="text-align:right"><msub><mi>ℒ</mi><mi>rot</mi></msub></mtd><mtd style="text-align:left"><mrow><mo>=</mo><munder><mi>mean</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></munder><mspace width="0.167em"/><mi>arccos</mi><mspace width="0.167em"/><mfrac><mrow><mi>tr</mi><mspace width="0.167em"/><mo stretchy="false">(</mo><msubsup><mover accent="true"><mi>R</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow><mi>⊤</mi></msubsup><msub><mi>R</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mo>,</mo><mspace width="2em"/><msub><mi>ℒ</mi><mi mathvariant="normal">t</mi></msub><mo>=</mo><munder><mi>mean</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></munder><mspace width="0.167em"/><mrow><mo stretchy="true">‖</mo><mi>f</mi><mrow><mo stretchy="true">(</mo><mfrac><mrow><mi>s</mi><msub><mover accent="true"><mi>𝐭</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><mover accent="true"><mi>z</mi><mo stretchy="false">ˆ</mo></mover></mfrac><mo stretchy="true">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true">(</mo><mfrac><msub><mi>𝐭</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>z</mi></mfrac><mo stretchy="true">)</mo></mrow><mo stretchy="true">‖</mo></mrow><mo>.</mo></mrow></mtd></mtr></mtable></math><span class="eqno">(A5)</span></div>
+<p>
+The relative pose <math><mrow><mo stretchy="false">(</mo><msub><mover accent="true"><mi>R</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><msub><mover accent="true"><mi>𝐭</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math> from camera <i>i</i> to camera <i>j</i> follows from the two predicted latent-frame poses, <math><mrow><msubsup><mover accent="true"><mi>T</mi><mo stretchy="false">ˆ</mo></mover><mi>j</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mover accent="true"><mi>T</mi><mo stretchy="false">ˆ</mo></mover><mi>i</mi></msub></mrow></math>, and <math><msubsup><mi>𝐱</mi><mrow><mi>i</mi><mi>u</mi></mrow><mi>j</mi></msubsup></math> is the ground-truth point of pixel <i>u</i> of view <i>i</i> in the frame of camera <i>j</i>.
+The composed pointmap thus turns a pose error into a point error.
+The rotation term measures the geodesic angle between the predicted and ground-truth relative rotations.
+</p>
+<p>
+The scale query predicts the factor <math><mover accent="true"><mi>m</mi><mo stretchy="false">ˆ</mo></mover></math> that converts the up-to-scale prediction to metric units:
+</p>
+<div class="equation" id="eq-a6"><math display="block"><mrow><msub><mi>ℒ</mi><mi mathvariant="normal">s</mi></msub><mo>=</mo><mi>ρ</mi><mrow><mo stretchy="true">(</mo><mrow><mo stretchy="true">|</mo><mi>log</mi><mspace width="0.167em"/><mover accent="true"><mi>m</mi><mo stretchy="false">ˆ</mo></mover><mo>−</mo><mi>log</mi><mspace width="0.167em"/><mi>sg</mi><mspace width="0.167em"/><mrow><mo stretchy="true">(</mo><mfrac><mrow><mi>s</mi><mi>z</mi></mrow><mover accent="true"><mi>z</mi><mo stretchy="false">ˆ</mo></mover></mfrac><mo stretchy="true">)</mo></mrow><mo stretchy="true">|</mo></mrow><mo stretchy="true">)</mo></mrow><mo>,</mo><mspace width="2em"/><mi>ρ</mi><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><msup><mi>e</mi><mn>2</mn></msup><mn>0.4</mn></mfrac><mspace width="0.278em"/><mtext> for </mtext><mspace width="0.278em"/><mi>e</mi><mo>≤</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><mi>ρ</mi><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>e</mi><mo>−</mo><mn>0.5</mn></mrow><mn>0.2</mn></mfrac><mspace width="0.278em"/><mtext> for </mtext><mspace width="0.278em"/><mi>e</mi><mo>&gt;</mo><mn>1</mn><mo>.</mo></mrow></math><span class="eqno">(A6)</span></div>
+<p>
+Its target carries no gradient, and <math><mi>ρ</mi></math> grows quadratically up to a log ratio of 1 and linearly beyond, which caps the gradient on large scale errors.
+Every term averages over its valid pixels, pairs, or views.
+</p>
+<figure class="table" id="tab-a2">
+<figcaption><span class="label">Table A2.</span> <b>Loss weights balance the gradient magnitudes of the terms, with the scale and normal terms kept smaller.</b>
+Weights &lambda; of Eq. (A1), constant within each group of stages; the DPT head trains with the Stage 5 weights.</figcaption>
+<div class="table-scroll"><table class="booktabs">
+<thead>
+<tr><th>Term</th><th>Stages 1&ndash;2</th><th>Stages 3&ndash;4</th><th>Stage 5</th></tr>
+</thead>
+<tbody>
+<tr class="group"><th colspan="4">Per view</th></tr>
+<tr><th>Pointmap <math><msub><mi>ℒ</mi><mi>pm</mi></msub></math></th><td>10</td><td>10</td><td>10</td></tr>
+<tr><th>Ray directions <math><msub><mi>ℒ</mi><mi>ray</mi></msub></math></th><td>1</td><td>10</td><td>2.4</td></tr>
+<tr><th>Normals <math><msub><mi>ℒ</mi><mi mathvariant="normal">n</mi></msub></math></th><td>0.1</td><td>0.1</td><td>0.05</td></tr>
+<tr><th>Quaternion norm <math><msub><mi>ℒ</mi><mi mathvariant="normal">q</mi></msub></math></th><td>0.1</td><td>0.1</td><td>0.1</td></tr>
+<tr class="group"><th colspan="4">Per ordered view pair</th></tr>
+<tr><th>Composed pointmap <math><msub><mi>ℒ</mi><mi>cpm</mi></msub></math></th><td>10</td><td>10</td><td>8</td></tr>
+<tr><th>Relative rotation <math><msub><mi>ℒ</mi><mi>rot</mi></msub></math></th><td>1</td><td>10</td><td>1.8</td></tr>
+<tr><th>Relative translation <math><msub><mi>ℒ</mi><mi mathvariant="normal">t</mi></msub></math></th><td>1</td><td>10</td><td>2.5</td></tr>
+<tr class="group"><th colspan="4">Per sequence</th></tr>
+<tr><th>Metric scale <math><msub><mi>ℒ</mi><mi mathvariant="normal">s</mi></msub></math></th><td>1</td><td>1</td><td>0.5</td></tr>
+</tbody>
+</table></div>
+</figure>
+<p>
+Supervision is sparse over pixels and dense over pairs.
+Each view supervises 12.5% of its 16&times;16-pixel patches, 70% drawn at random in proportion to their valid depth and 30% favoring depth edges, measured by log-scaled Scharr responses of the ground-truth depth; at ablation scale, this budget matches dense supervision while training on about 14% more images (<a href="modeling-ablations.html#ma-sparse">Modeling ablations, Sparse supervision</a>).
+Relative poses use every ordered view pair, up to 16,256 per sequence in Stage 5, and composed pointmaps up to 1,296 from Stage 2 on; longer sequences draw random subsets.
+</p>
+
+<h3 id="pr-view-sampling">View sampling</h3>
+<p>
+How views are chosen within a scene strongly affects accuracy.
+In a 1B ablation trained on up to 32 views and evaluated on TDX with 2&ndash;32 views, random training views reach a pose AUC@5 of 25.4, while views sampled by covisibility reach 40.5&ndash;44.8 (<a href="modeling-ablations.html#ma-view-sampling">Modeling ablations, View sampling</a>).
+Memor therefore samples its multi-view sequences along the covisibility graph of each scene, in which two views are connected when the geometric mean of their two directed track overlaps is at least 0.05, and draws views at random only where every view is covisible with every other.
+Most sequences are TDX candidates, view sets ranked by three objectives (<a href="#fig-tdx">Figure A1</a>), and <a href="#tab-a3">Table A3</a> lists all sampling types.
+</p>
+<figure class="fig" id="fig-tdx">
+<div class="chart-scroll"><svg class="chart schematic" viewBox="0 0 760 208" width="760" height="208" role="img" aria-label="Schematic of one scene from above with the eight views selected by the traversal, density, and extent objectives"><text class="t b" x="0.9" y="18.0">Traversal (T)</text><text class="t i" x="0.9" y="32.0">a long chain of overlapping views</text><line class="wall" x1="0.9" y1="40.0" x2="236.3" y2="40.0"/><line class="wall" x1="0.9" y1="200.5" x2="236.3" y2="200.5"/><line class="wall" x1="0.9" y1="40.0" x2="0.9" y2="200.5"/><line class="wall" x1="236.3" y1="40.0" x2="236.3" y2="200.5"/><line class="wall" x1="86.5" y1="40.0" x2="86.5" y2="87.1"/><line class="wall" x1="86.5" y1="153.4" x2="86.5" y2="200.5"/><line class="wall" x1="161.4" y1="40.0" x2="161.4" y2="70.0"/><line class="wall" x1="161.4" y1="123.5" x2="161.4" y2="200.5"/><line class="wall" x1="161.4" y1="138.4" x2="189.2" y2="138.4"/><line class="wall" x1="212.8" y1="138.4" x2="236.3" y2="138.4"/><circle class="avail" cx="24.4" cy="72.1" r="4"/><circle class="avail" cx="63.0" cy="74.2" r="4"/><circle class="avail" cx="18.0" cy="108.5" r="4"/><circle class="avail" cx="28.7" cy="144.9" r="4"/><circle class="avail" cx="67.2" cy="138.4" r="4"/><circle class="avail" cx="39.4" cy="87.1" r="4"/><circle class="avail" cx="45.8" cy="123.5" r="4"/><circle class="avail" cx="123.9" cy="70.0" r="4"/><circle class="avail" cx="123.9" cy="174.8" r="4"/><circle class="avail" cx="180.7" cy="61.4" r="4"/><circle class="avail" cx="217.0" cy="67.8" r="4"/><circle class="avail" cx="22.3" cy="179.1" r="4"/><circle class="avail" cx="65.1" cy="181.2" r="4"/><line class="edge s1-stroke" x1="54.4" y1="99.9" x2="103.6" y2="121.3"/><line class="edge s1-stroke" x1="103.6" y1="121.3" x2="123.9" y2="121.3"/><line class="edge s1-stroke" x1="123.9" y1="121.3" x2="144.3" y2="121.3"/><line class="edge s1-stroke" x1="144.3" y1="121.3" x2="187.1" y2="104.2"/><line class="edge s1-stroke" x1="187.1" y1="104.2" x2="219.2" y2="110.6"/><line class="edge s1-stroke" x1="219.2" y1="110.6" x2="195.6" y2="166.3"/><line class="edge s1-stroke" x1="195.6" y1="166.3" x2="219.2" y2="183.4"/><circle class="s1 node" cx="54.4" cy="99.9" r="5.5"/><circle class="s1 node" cx="103.6" cy="121.3" r="5.5"/><circle class="s1 node" cx="123.9" cy="121.3" r="5.5"/><circle class="s1 node" cx="144.3" cy="121.3" r="5.5"/><circle class="s1 node" cx="187.1" cy="104.2" r="5.5"/><circle class="s1 node" cx="219.2" cy="110.6" r="5.5"/><circle class="s1 node" cx="195.6" cy="166.3" r="5.5"/><circle class="s1 node" cx="219.2" cy="183.4" r="5.5"/><text class="t b" x="262.3" y="18.0">Density (D)</text><text class="t i" x="262.3" y="32.0">a compact region seen many times</text><circle class="s2 region" cx="305.1" cy="108.5" r="41.7"/><line class="wall" x1="262.3" y1="40.0" x2="497.7" y2="40.0"/><line class="wall" x1="262.3" y1="200.5" x2="497.7" y2="200.5"/><line class="wall" x1="262.3" y1="40.0" x2="262.3" y2="200.5"/><line class="wall" x1="497.7" y1="40.0" x2="497.7" y2="200.5"/><line class="wall" x1="347.9" y1="40.0" x2="347.9" y2="87.1"/><line class="wall" x1="347.9" y1="153.4" x2="347.9" y2="200.5"/><line class="wall" x1="422.8" y1="40.0" x2="422.8" y2="70.0"/><line class="wall" x1="422.8" y1="123.5" x2="422.8" y2="200.5"/><line class="wall" x1="422.8" y1="138.4" x2="450.6" y2="138.4"/><line class="wall" x1="474.2" y1="138.4" x2="497.7" y2="138.4"/><circle class="avail" cx="365.0" cy="121.3" r="4"/><circle class="avail" cx="385.3" cy="121.3" r="4"/><circle class="avail" cx="405.7" cy="121.3" r="4"/><circle class="avail" cx="385.3" cy="70.0" r="4"/><circle class="avail" cx="385.3" cy="174.8" r="4"/><circle class="avail" cx="442.1" cy="61.4" r="4"/><circle class="avail" cx="478.4" cy="67.8" r="4"/><circle class="avail" cx="448.5" cy="104.2" r="4"/><circle class="avail" cx="480.6" cy="110.6" r="4"/><circle class="avail" cx="457.0" cy="166.3" r="4"/><circle class="avail" cx="480.6" cy="183.4" r="4"/><circle class="avail" cx="283.7" cy="179.1" r="4"/><circle class="avail" cx="326.5" cy="181.2" r="4"/><line class="edge s2-stroke" x1="285.8" y1="72.1" x2="300.8" y2="87.1"/><line class="edge s2-stroke" x1="324.4" y1="74.2" x2="300.8" y2="87.1"/><line class="edge s2-stroke" x1="285.8" y1="72.1" x2="279.4" y2="108.5"/><line class="edge s2-stroke" x1="300.8" y1="87.1" x2="315.8" y2="99.9"/><line class="edge s2-stroke" x1="324.4" y1="74.2" x2="315.8" y2="99.9"/><line class="edge s2-stroke" x1="300.8" y1="87.1" x2="279.4" y2="108.5"/><line class="edge s2-stroke" x1="279.4" y1="108.5" x2="315.8" y2="99.9"/><line class="edge s2-stroke" x1="279.4" y1="108.5" x2="307.2" y2="123.5"/><line class="edge s2-stroke" x1="315.8" y1="99.9" x2="307.2" y2="123.5"/><line class="edge s2-stroke" x1="315.8" y1="99.9" x2="328.6" y2="138.4"/><line class="edge s2-stroke" x1="307.2" y1="123.5" x2="290.1" y2="144.9"/><line class="edge s2-stroke" x1="307.2" y1="123.5" x2="328.6" y2="138.4"/><line class="edge s2-stroke" x1="290.1" y1="144.9" x2="328.6" y2="138.4"/><line class="edge s2-stroke" x1="279.4" y1="108.5" x2="290.1" y2="144.9"/><circle class="s2 node" cx="285.8" cy="72.1" r="5.5"/><circle class="s2 node" cx="324.4" cy="74.2" r="5.5"/><circle class="s2 node" cx="279.4" cy="108.5" r="5.5"/><circle class="s2 node" cx="315.8" cy="99.9" r="5.5"/><circle class="s2 node" cx="290.1" cy="144.9" r="5.5"/><circle class="s2 node" cx="328.6" cy="138.4" r="5.5"/><circle class="s2 node" cx="300.8" cy="87.1" r="5.5"/><circle class="s2 node" cx="307.2" cy="123.5" r="5.5"/><text class="t b" x="523.7" y="18.0">Extent (X)</text><text class="t i" x="523.7" y="32.0">views that cover the whole scene</text><rect class="s3 region" x="530.1" y="48.6" width="72.8" height="145.5" rx="6"/><rect class="s3 region" x="617.9" y="52.8" width="57.8" height="134.8" rx="6"/><rect class="s3 region" x="690.6" y="48.6" width="62.1" height="83.5" rx="6"/><rect class="s3 region" x="690.6" y="144.9" width="62.1" height="49.2" rx="6"/><line class="wall" x1="523.7" y1="40.0" x2="759.1" y2="40.0"/><line class="wall" x1="523.7" y1="200.5" x2="759.1" y2="200.5"/><line class="wall" x1="523.7" y1="40.0" x2="523.7" y2="200.5"/><line class="wall" x1="759.1" y1="40.0" x2="759.1" y2="200.5"/><line class="wall" x1="609.3" y1="40.0" x2="609.3" y2="87.1"/><line class="wall" x1="609.3" y1="153.4" x2="609.3" y2="200.5"/><line class="wall" x1="684.2" y1="40.0" x2="684.2" y2="70.0"/><line class="wall" x1="684.2" y1="123.5" x2="684.2" y2="200.5"/><line class="wall" x1="684.2" y1="138.4" x2="712.0" y2="138.4"/><line class="wall" x1="735.6" y1="138.4" x2="759.1" y2="138.4"/><circle class="avail" cx="585.8" cy="74.2" r="4"/><circle class="avail" cx="540.8" cy="108.5" r="4"/><circle class="avail" cx="577.2" cy="99.9" r="4"/><circle class="avail" cx="590.0" cy="138.4" r="4"/><circle class="avail" cx="562.2" cy="87.1" r="4"/><circle class="avail" cx="568.6" cy="123.5" r="4"/><circle class="avail" cx="646.8" cy="121.3" r="4"/><circle class="avail" cx="667.1" cy="121.3" r="4"/><circle class="avail" cx="703.5" cy="61.4" r="4"/><circle class="avail" cx="739.8" cy="67.8" r="4"/><circle class="avail" cx="742.0" cy="110.6" r="4"/><circle class="avail" cx="545.1" cy="179.1" r="4"/><circle class="avail" cx="587.9" cy="181.2" r="4"/><line class="edge s3-stroke" x1="547.2" y1="72.1" x2="551.5" y2="144.9"/><line class="edge s3-stroke" x1="551.5" y1="144.9" x2="626.4" y2="121.3"/><line class="edge s3-stroke" x1="626.4" y1="121.3" x2="646.8" y2="70.0"/><line class="edge s3-stroke" x1="626.4" y1="121.3" x2="646.8" y2="174.8"/><line class="edge s3-stroke" x1="646.8" y1="70.0" x2="709.9" y2="104.2"/><line class="edge s3-stroke" x1="709.9" y1="104.2" x2="718.4" y2="166.3"/><line class="edge s3-stroke" x1="718.4" y1="166.3" x2="742.0" y2="183.4"/><circle class="s3 node" cx="547.2" cy="72.1" r="5.5"/><circle class="s3 node" cx="551.5" cy="144.9" r="5.5"/><circle class="s3 node" cx="626.4" cy="121.3" r="5.5"/><circle class="s3 node" cx="646.8" cy="70.0" r="5.5"/><circle class="s3 node" cx="646.8" cy="174.8" r="5.5"/><circle class="s3 node" cx="709.9" cy="104.2" r="5.5"/><circle class="s3 node" cx="718.4" cy="166.3" r="5.5"/><circle class="s3 node" cx="742.0" cy="183.4" r="5.5"/></svg></div>
+<figcaption><span class="label">Figure A1.</span> <b>For the same scene and the same number of views, the three TDX objectives select different evidence.</b>
+A schematic scene from above: gray dots are the available views, colored dots the eight selected views, and dashed lines their covisibility edges.
+Traversal (T) favors a long chain of overlapping views, a large radius of the view graph; density (D) favors a compact region seen by many mutually covisible views; and extent (X) favors views that together cover the scene.
+Every selected set is connected, and TD, TX, DX, and TDX combine the objectives, scoring a set by its weakest one.</figcaption>
+</figure>
+<figure class="table" id="tab-a3">
+<figcaption><span class="label">Table A3.</span> <b>Multi-view training sequences are sampled along the covisibility graph of their scene.</b>
+TDX candidates are ranked by the traversal, density, and extent objectives of Figure A1.
+Shares refer to unordered image collections; videos and rigs use TDX candidates in every stage.</figcaption>
+<div class="table-scroll"><table class="booktabs">
+<thead>
+<tr><th>Type</th><th class="text">How <i>N</i> views are chosen</th><th class="text">Share from Stage 3 on</th></tr>
+</thead>
+<tbody>
+<tr><th>TDX candidates</th><td class="text">one of the 4,096 best precomputed view sets for an objective, presented in coherent order or as a loop</td><td>50%</td></tr>
+<tr><th>Target-graph samples</th><td class="text">grown from a random view until their covisibility graph matches a sampled hop radius and edge density</td><td>30%</td></tr>
+<tr><th>Covisibility walks</th><td class="text">a randomized depth-first search in which each new view is covisible with an earlier one</td><td>20%</td></tr>
+<tr><th>Random views</th><td class="text">uniform draw, only in scenes whose views are all covisible with each other, a fully connected view graph</td><td class="text">all such scenes</td></tr>
+<tr><th>Virtual cameras</th><td class="text">pinhole views rotating about the optical center of a single image or panorama (<a href="#pr-camera-models">Images and cameras</a>)</td><td class="text">all single images and panoramas</td></tr>
+</tbody>
+</table></div>
+</figure>
+<p>
+TDX candidates are precomputed for every view count up to 128 and for sparse anchor counts above.
+A seeded rotation gives every objective and presentation its share of the requests, and each request draws one of the 4,096 best candidates for its slot in proportion to the candidate's score on the objective's weakest axis.
+A request for more than 128 views thins a candidate of the next larger anchor to evenly spaced views.
+Each candidate is presented in coherent order, a visit order along covisible views, shuffled, or as a loop that returns to its start.
+Stages 1 and 2 use the three presentations equally; from Stage 3 on, candidates are two thirds coherent and one third loops, and loops need at least 9 views, since shorter loops mostly revisit their own frames.
+</p>
+<p>
+The two graph samplers enter late in Stage 2; before that, every multi-view sequence is a TDX candidate.
+From Stage 3 on, they serve half of the requests for unordered image collections, so that training is not biased toward the view graphs that the TDX objectives select; we expect exposure to more configurations of the view graph to help the model generalize.
+At ablation scale, this mix matches TDX candidates alone on TDX (44.5 vs. 44.8 pose AUC@5) and is slightly more accurate on long scenes of up to 512 views (38.9 vs. 38.0 on the first band of the Long-context Benchmark).
+The TDX benchmark selects its evaluation sets with the same objectives and presentations, on scenes that are never used in training (<a href="benchmark-breakdowns.html#bb-tdx">Benchmark breakdowns, TDX</a>).
+</p>
+
+<h3 id="pr-camera-models">Images and cameras</h3>
+<p>
+Memor trains on images of 100K&ndash;255K pixels from pinhole cameras without skew.
+Each update uses one view count and one image shape on all GPUs, with aspect ratios from 1:2 to 2:1 and 16-pixel patches, so a view has at most about 1K patch tokens and 1,024 views about 1M.
+The data loader undistorts captures with radial-tangential or fisheye distortion into pinhole views and crops each image around its principal point, which therefore lies at or near the image center.
+Panoramas, as equirectangular images or six-face cubemaps, and single images become sequences of virtual pinhole cameras that rotate about the optical center of the source, with fixed or varying focal lengths and centered principal points (<a href="data-overview.html#do-single-views">Data overview, Single images and panoramas</a>).
+Because Memor predicts a ray direction for every pixel, inference recovers the focal lengths and the principal point from these rays.
+</p>
+
+<h3 id="pr-optimization">Optimization</h3>
+<p>
+We train with <a class="cite" href="#bib-JordaJBYCNB2024" data-cite="JordaJBYCNB2024">Muon</a> and <a class="cite" href="#bib-LoshcH2019" data-cite="LoshcH2019">AdamW</a>.
+Muon updates the weight matrices of linear layers and orthogonalizes query and key projections separately per attention head; AdamW updates embeddings, normalization parameters, biases, and the final output projections.
+Peak learning rates are 3&times;10<sup>&minus;4</sup> in Stage 1, 7.5&times;10<sup>&minus;5</sup> in Stage 2, and 3&times;10<sup>&minus;5</sup> in Stages 3&ndash;5, with <i>E</i> at one twentieth of the peak.
+All stages use a weight decay of 0.05, gradient clipping at norm 1.0, and bfloat16 mixed precision.
+</p>
+<p>
+Stages 1&ndash;4 warm up linearly, hold the peak, and decay linearly to 1% of it.
+Warmup and decay take 13K and 26K updates in Stage 1, 11K and 22K in Stage 2, 10K and 20K in Stage 3, and 7.5K and 30K in the first 75K updates of Stage 4; its last 24K updates warm up again over 3K updates and hold the peak.
+Stage 5 holds the peak for 3K updates, halves it by update 6,000, and decays linearly from update 24,000 to 1.5&times;10<sup>&minus;7</sup>.
+Each update packs sequences into at most 32,768 patch tokens and 80 images per GPU, although one long sequence can exceed the token budget on its own; an update averages 6.2K images in Stage 1, 5.9K in Stages 2 and 3, 9.2K in Stage 4, and 13.7K in Stage 5.
+</p>
+
+<h3 id="pr-implementation">Training at scale</h3>
+<p>
+Activation memory per GPU varies severalfold between updates, from 32,768 tokens of packed short sequences to over 100K tokens of one long sequence, so the trainer adapts its memory use to each update instead of sizing every update for the largest.
+Parameters, gradients, and optimizer states are sharded across the four GPUs of each of the 32 nodes and replicated across nodes, with the hybrid sharding of <a class="cite" href="#bib-ZhaoGVLHXWSOSDBDNCHML2023" data-cite="ZhaoGVLHXWSOSDBDNCHML2023">PyTorch FSDP</a>.
+From Stage 2 on, a linear model fitted per stage predicts the peak memory of each update from its token count, and <a class="cite" href="#bib-ChenXZG2016" data-cite="ChenXZG2016">activation checkpointing</a> recomputes only as many transformer blocks as needed to stay within 230&ndash;255 GiB per GPU; Stage 1 fits without recomputation.
+When even full recomputation exceeds this budget, Stages 4 and 5 offload the saved inputs of recomputed blocks to pinned host memory, up to 100 and 140 GiB per GPU, which is practical on GB300, where each GPU reaches its Grace CPU over NVLink-C2C.
+Sequences of more than 192 views do not fit on one GPU, so sequence parallelism splits them over two GPUs up to 256 views and over all four GPUs of a node up to 1,024, while shorter sequences keep full data parallelism.
+Sparse global attention runs on custom block-sparse kernels.
+</p>
+<p>
+Training is also exactly resumable and fully recorded.
+The view count, image shape, and scenes of every update derive from a seeded plan and the update index, and each checkpoint stores the model, optimizer, and random-number-generator states with the position in this plan, so a resumed run trains on the same samples as an uninterrupted one.
+The trainer logs every sample it trains on, with its scene, views, image shape, and sampling method, and every data-loading failure with the request that replaced it.
+The statistics in this section and in <a href="data-overview.html">Data overview</a> therefore count what the model actually saw, not what the data plan intended.
+</p>
+
+<h3 id="pr-head">Linear and DPT heads</h3>
+<p>
+Two output heads can read the same frozen pointmap decoder.
+Pretraining uses a linear head that decodes each 16&times;16 patch independently; after pretraining, a convolutional <a class="cite" href="#bib-RanftBK2021" data-cite="RanftBK2021">DPT</a> head is trained in its place while the backbone and the cross-attention decoder stay frozen.
+The two heads reach the same accuracy on TDX (<a href="#tab-a4">Table A4</a>) and differ in how the points look.
+Because the linear head decodes patches independently, neighboring patches can disagree and leave visible patch boundaries on smooth surfaces.
+The DPT head smooths across patches and removes these boundaries, but it also smooths across depth discontinuities, leaving flying pixels between foreground and background that the linear head does not produce.
+Removing the points where the predicted depth and normals change abruptly, a filter that needs only the prediction, removes nearly all of these flying pixels (<a href="#fig-heads">Figure A2</a>, right).
+At ablation scale, fitting the DPT head after pretraining matches training with DPT throughout (<a href="modeling-ablations.html#ma-dpt">Modeling ablations, DPT fitting</a>).
+</p>
+<figure class="fig" id="fig-heads">
+<div class="panels three">
+<div><a href="assets/pretraining/linear-head.jpg"><img src="assets/pretraining/linear-head.jpg" width="940" height="764" alt="Point cloud of a hotel room from the linear head: sharp depth edges, with blocky patches on the kitchen wall and counter."></a><p class="panel-label">Linear head</p></div>
+<div><a href="assets/pretraining/dpt-head.jpg"><img src="assets/pretraining/dpt-head.jpg" width="940" height="764" alt="The same point cloud from the DPT head: smooth surfaces, with flying pixels along the bed edge, the counter, and the ceiling fan."></a><p class="panel-label">DPT head</p></div>
+<div><a href="assets/pretraining/dpt-head-edge-filtered.jpg"><img src="assets/pretraining/dpt-head-edge-filtered.jpg" width="940" height="764" alt="The DPT point cloud after removing points at depth and normal discontinuities: smooth surfaces without flying pixels."></a><p class="panel-label">DPT head, edges filtered</p></div>
+</div>
+<figcaption><span class="label">Figure A2.</span> <b>The DPT head removes patch boundaries but adds flying pixels at depth discontinuities, which a filter on the predicted depth removes.</b>
+The same ten input views read out with the linear head (left) and the DPT head (middle) of one backbone, shown without filtering.
+Right: the DPT points after removing pixels where the predicted depth changes by more than 3% and the predicted normals by more than 5&deg; between neighboring pixels, seen from a slightly different viewpoint.
+Input cameras are drawn as frustums; select a panel to open it at full size.</figcaption>
+</figure>
+<p>
+For the stage comparison in Table A4, the DPT head has 18.7M parameters and trains for 10K updates on 2&ndash;256 views with the Stage 5 loss weights on 32 GB300 GPUs; its learning rate warms up to 10<sup>&minus;4</sup> over 1K updates and decays linearly to 10<sup>&minus;6</sup> over the last 3K.
+It processes 42.4M images and 29.3B patch tokens in 17.4 hours, or 555 GPU-hours, 1.0% of the pretraining compute.
+For the final reconstruction results in Tables 3&ndash;5, we train the DPT head for 20K updates on the frozen backbone.
+</p>
+
+<h3 id="pr-tdx">TDX benchmarking after each stage</h3>
+<p>
+Most of the TDX gain comes in Stages 1 and 2 (<a href="#tab-a4">Table A4</a>).
+AUC rises from 62.1 after Stage 1 to 70.9 after Stage 2 and stays between 70.4 and 71.5 while Stages 3&ndash;5 add causal encoding, sparse attention, and contexts of up to 1,024 views.
+TDX stops at 128 views, so it cannot show what the long contexts of Stage 5 add; <a href="scaling-studies.html#sc-context">Scaling studies</a> reports those gains on the Long-context Benchmark.
+Stage 4 lowers the metric scale and point errors from 0.22 to 0.19 and from 0.26 to 0.23, and the DPT head leaves accuracy unchanged.
+</p>
+<figure class="table" id="tab-a4">
+<figcaption><span class="label">Table A4.</span> <b>Most of the TDX gain comes in Stages 1 and 2, and the later stages add capabilities without losing accuracy.</b>
+For consistency across training stages, we use an earlier version of TDX with 186,119 samples from 23 datasets and 2&ndash;128 views.
+We use bidirectional readout and average AUC@5, @15, and @30 without the small-baseline exception used in Table 3.
+Stage 4 has no TDX result at its last update, so its row shows update 95K of 99K.</figcaption>
+<div class="table-scroll"><table class="booktabs">
+<thead>
+<tr><th></th><th colspan="2">Pose</th><th>Rays</th><th>Points</th><th colspan="2">Metric</th></tr>
+<tr><th>Checkpoint</th><th>ATE&darr;</th><th>AUC&uarr;</th><th>err&deg;&darr;</th><th><i>&tau;</i>&uarr;</th><th>scale&darr;</th><th>points&darr;</th></tr>
+</thead>
+<tbody>
+<tr><th>Stage 1, update 130K</th><td>0.052</td><td>62.1</td><td>1.05</td><td>39.1</td><td>0.24</td><td>0.29</td></tr>
+<tr><th>Stage 2, update 154K</th><td>0.032</td><td>70.9</td><td>0.89</td><td>50.2</td><td>0.22</td><td>0.26</td></tr>
+<tr><th>Stage 3, update 100K</th><td>0.031</td><td>70.4</td><td>0.91</td><td>49.5</td><td>0.22</td><td>0.26</td></tr>
+<tr><th>Stage 4, update 95K</th><td>0.032</td><td>71.5</td><td>0.85</td><td>49.6</td><td>0.19</td><td>0.23</td></tr>
+<tr><th>Stage 5, update 30K</th><td>0.034</td><td>71.5</td><td>0.87</td><td>50.1</td><td>0.19</td><td>0.23</td></tr>
+<tr class="ours"><th>Stage 5 + DPT head</th><td>0.034</td><td>71.5</td><td>0.88</td><td>49.9</td><td>0.19</td><td>0.23</td></tr>
+</tbody>
+</table></div>
+</figure>
+
+</section>
+<section class="references" aria-labelledby="references"><h3 id="references">References</h3>
+<ol class="bib-list">
+<li id="bib-ChenXZG2016"><span class="bib-tag">[Chen et al., 2016]</span> <span class="bib-authors">Tianqi Chen, Bing Xu, Chiyuan Zhang, and Carlos Guestrin.</span> <span class="bib-title">Training Deep Nets with Sublinear Memory Cost.</span> <span class="bib-venue"><em>arXiv:1604.06174</em>, 2016.</span></li>
+<li id="bib-JordaJBYCNB2024"><span class="bib-tag">[Jordan et al., 2024]</span> <span class="bib-authors">Keller Jordan, Yuchen Jin, Vlado Boza, Jiacheng You, Franz Cesista, Laker Newhouse, and Jeremy Bernstein.</span> <span class="bib-title">Muon: An optimizer for hidden layers in neural networks.</span> <span class="bib-venue">2024.</span></li>
+<li id="bib-KeethMSPZFKZWALLRRRSK2026"><span class="bib-tag">[Keetha et al., 2026]</span> <span class="bib-authors">Nikhil Keetha, Norman Müller, Johannes Schönberger, Lorenzo Porzi, Yuchen Zhang, Tobias Fischer, Arno Knapitsch, Duncan Zauss, et al.</span> <span class="bib-title">MapAnything: Universal Feed-Forward Metric 3D Reconstruction.</span> <span class="bib-venue"><em>3DV</em>, 2026.</span></li>
+<li id="bib-LoshcH2019"><span class="bib-tag">[Loshchilov and Hutter, 2019]</span> <span class="bib-authors">Ilya Loshchilov and Frank Hutter.</span> <span class="bib-title">Decoupled Weight Decay Regularization.</span> <span class="bib-venue"><em>ICLR</em>, 2019.</span></li>
+<li id="bib-RanftBK2021"><span class="bib-tag">[Ranftl et al., 2021]</span> <span class="bib-authors">René Ranftl, Alexey Bochkovskiy, and Vladlen Koltun.</span> <span class="bib-title">Vision Transformers for Dense Prediction.</span> <span class="bib-venue"><em>ICCV</em>, 2021.</span></li>
+<li id="bib-SimeoVSBOJKSYRMHWWDMSRVTBCMJLB2025"><span class="bib-tag">[Siméoni et al., 2026]</span> <span class="bib-authors">Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, Federico Baldassarre, Maxime Oquab, Cijo Jose, Vasil Khalidov, Marc Szafraniec, et al.</span> <span class="bib-title">DINOv3.</span> <span class="bib-venue"><em>Transactions on Machine Learning Research</em>, 2026.</span></li>
+<li id="bib-WangZZCZLCPSH2025"><span class="bib-tag">[Wang et al., 2026]</span> <span class="bib-authors">Yifan Wang, Jianjun Zhou, Haoyi Zhu, Wenzheng Chang, Yang Zhou, Zizun Li, Junyi Chen, Jiangmiao Pang, et al.</span> <span class="bib-title">π³: Permutation-Equivariant Visual Geometry Learning.</span> <span class="bib-venue"><em>ICLR</em>, 2026.</span></li>
+<li id="bib-ZhaoGVLHXWSOSDBDNCHML2023"><span class="bib-tag">[Zhao et al., 2023]</span> <span class="bib-authors">Yanli Zhao, Andrew Gu, Rohan Varma, Liang Luo, Chien-Chin Huang, Min Xu, Less Wright, Hamid Shojanazeri, et al.</span> <span class="bib-title">PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel.</span> <span class="bib-venue"><em>Proceedings of the VLDB Endowment</em>, 2023.</span></li>
+</ol></section>
+<nav class="pager" aria-label="Sections"><a class="next" href="data-overview.html"><span>Next</span>B. Data overview</a></nav>
+<footer class="reader-footer"><a href="../index.html"><img src="../images/memor.svg" width="102" height="19" alt="Memor home"></a><span>Copyright © 2026 Meta Platforms, Inc. and Carnegie Mellon University</span></footer>
+</main>
+</div>
+<script defer src="assets/supplement.js"></script>
+  <script defer src="assets/search.js" data-base=""></script>
+<script defer src="assets/reader.js"></script>
+</body>
+</html>

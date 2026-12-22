@@ -1,0 +1,48 @@
+#online-memory .sq-example, #online-memory .sq-tradeoff {border:1px solid #d8e0e5;background:#fcfdfe;border-radius:5px;padding:14px;margin:18px 0;font-family:inherit;font-size:13px;color:#20313d}
+#online-memory .sq-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#online-memory .sq-controls label {font-weight:650}
+#online-memory .sq-controls select {font-size:13px;padding:5px 8px;border:1px solid #bac7d0;background:#fff;border-radius:4px;color:inherit}
+#online-memory .sq-controls output {color:#526776}
+#online-memory .sq-title {font-size:14px;margin:0 0 5px;font-weight:650;line-height:1.4}
+#online-memory .sq-chart+.sq-chart {margin-top:13px}
+#online-memory .sq-chart svg, #online-memory .sq-tradeoff svg {display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+#online-memory .sq-chart svg text, #online-memory .sq-tradeoff svg text {font-family:inherit}
+#online-memory .sq-legend {display:flex;gap:6px 13px;flex-wrap:wrap;margin:4px 0;font-size:11px;color:#526776;line-height:1.4}
+#online-memory .sq-legend span {display:inline-flex;align-items:center;gap:4px}
+#online-memory .sq-legend i {width:11px;height:9px;display:inline-block;background:var(--sq-color);border:1px solid #687d8a55}
+#online-memory .sq-legend .sq-hatch {background:repeating-linear-gradient(135deg,#f8fafb 0,#f8fafb 3px,#acb9c0 3px,#acb9c0 4px)}
+#online-memory .sq-legend .sq-line {width:15px;height:0;border:0;border-top:2px solid #20313d;background:none}
+#online-memory .sq-legend .sq-dash {border-top-style:dashed}
+#online-memory .sq-cursor-controls {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:8px;font-size:12px}
+#online-memory .sq-cursor-controls input {min-width:0;width:100%;accent-color:#245f82}
+#online-memory .sq-readout {font-size:12px;color:#405663;margin:3px 0 0;line-height:1.5;min-height:18px;font-variant-numeric:tabular-nums}
+#online-memory .sq-note {font-size:11px;line-height:1.5;color:#526776;margin:9px 0 0}
+#online-memory .sq-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+#online-memory .sq-stats>div {padding:9px;background:#edf5f9;border:1px solid #d0e0e9;border-radius:3px;font-size:11px;color:#526776}
+#online-memory .sq-stats strong {display:block;font-size:17px;line-height:1.45;color:#20313d;font-weight:650}
+#online-memory .sq-oom {background:#f6f1ed;border-left:3px solid #a16f4e;padding:8px 10px;font-size:12px;line-height:1.5;margin-top:12px}
+#online-memory .sq-point {cursor:pointer}
+#online-memory .sq-point:focus-visible {outline:none;stroke:#b5761d;stroke-width:4}
+#online-memory .sq-controls select:focus-visible, #online-memory .sq-cursor-controls input:focus-visible {outline:3px solid #cd8d32;outline-offset:2px}
+@media (max-width:560px) {
+  #online-memory .sq-example, #online-memory .sq-tradeoff {padding:10px;font-size:12px}
+  #online-memory .sq-controls {gap:6px}
+  #online-memory .sq-controls select {font-size:12px}
+  #online-memory .sq-title {font-size:13px}
+  #online-memory .sq-legend {font-size:10px;gap:4px 9px}
+  #online-memory .sq-stats {gap:5px}
+  #online-memory .sq-stats>div {padding:6px;font-size:10px}
+  #online-memory .sq-stats strong {font-size:14px}
+  #online-memory .sq-cursor-controls {grid-template-columns:1fr auto;gap:6px}
+  #online-memory .sq-cursor-controls label {grid-column:1/-1}
+  #online-memory .sq-note {font-size:10px}
+}
+#online-memory .sq-interpretation {font-size:12px;line-height:1.55;margin:9px 0 4px;color:#405663}
+#online-memory .sq-interpretation strong {color:#20313d}
+#online-memory .sq-trajectory-controls {margin-bottom:12px}
+#online-memory .sq-trajectory-controls select {flex:1;min-width:0;max-width:100%}
+#online-memory .sq-status {font-size:13px;line-height:1.5;color:#526776;margin:8px 0}
+#online-memory .sq-status:empty {display:none}
+#online-memory .sq-retry {font:inherit;padding:7px 10px;border:1px solid #a6bac8;border-radius:4px;background:#edf5f9;color:#245f82;cursor:pointer}
+#online-memory .sq-controls select:disabled, #online-memory .sq-cursor-controls input:disabled {opacity:.55}
+#online-memory .sq-example[data-loading=true] {min-height:150px}

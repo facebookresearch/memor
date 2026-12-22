@@ -1,0 +1,191 @@
+WEBVTT
+
+00:00.850 --> 00:04.910
+This is a day we've been looking forward to for a year.
+
+00:06.340 --> 00:09.524
+A year ago, we asked a very simple question.
+
+00:10.050 --> 00:15.528
+Every once in a while, an idea comes
+along that changes how we see the world.
+
+00:16.360 --> 00:21.600
+And we thought, well... what would it take
+for a machine to see the world the way we do?
+
+00:22.720 --> 00:24.822
+This goes back decades.
+
+00:25.200 --> 00:30.037
+Photo Tourism let you explore a place through other people's pictures.
+
+00:30.370 --> 00:36.850
+In 2016, COLMAP put classical reconstruction
+in an open-source toolkit anyone could use.
+
+00:37.080 --> 00:42.030
+Then came learned methods. Fast3R handled hundreds of photos at once.
+
+00:42.240 --> 00:46.399
+In 2025, you could download VGGT.
+
+00:46.710 --> 00:50.273
+One model. Cameras, depth, and tracks in one pass.
+
+00:50.910 --> 00:55.960
+MapAnything could use depth sensors.
+LoopMap could refine its estimates.
+
+00:56.390 --> 00:57.906
+Well, today...
+
+00:59.040 --> 01:00.647
+we're introducing
+
+01:00.830 --> 01:04.901
+four new ways to use that understanding of space.
+
+01:06.560 --> 01:11.680
+The first one is a three-dimensional
+map that builds itself from video.
+
+01:13.360 --> 01:16.915
+See that fountain? Now watch the camera pull back.
+
+01:18.170 --> 01:23.174
+And when we come back, watch how it corrects
+the position of that earlier photo.
+
+01:24.260 --> 01:29.174
+The second is a motion tracker that
+follows a point in three dimensions.
+
+01:31.000 --> 01:34.128
+Watch those points follow her through the jump.
+
+01:35.300 --> 01:39.077
+The third is a search engine for the physical world.
+
+01:40.490 --> 01:42.720
+Find the railing on the left.
+
+01:43.060 --> 01:44.395
+There it is.
+
+01:45.410 --> 01:50.389
+And the fourth is a navigator that can plan a path around obstacles.
+
+01:51.950 --> 01:54.873
+Give it a goal. It finds a way through.
+
+01:55.980 --> 01:57.731
+So, four things.
+
+01:59.120 --> 02:01.057
+A self-building map.
+
+02:01.460 --> 02:03.915
+A three-dimensional motion tracker.
+
+02:04.480 --> 02:07.004
+A search engine for the physical world.
+
+02:07.550 --> 02:10.175
+And a navigator that plans a path.
+
+02:10.790 --> 02:11.942
+A map.
+
+02:12.390 --> 02:13.683
+A tracker.
+
+02:14.160 --> 02:15.665
+A search engine.
+
+02:16.270 --> 02:17.742
+And a navigator.
+
+02:18.540 --> 02:19.611
+A map,
+
+02:20.010 --> 02:21.269
+a tracker,
+
+02:21.570 --> 02:23.050
+a search engine,
+
+02:23.310 --> 02:24.632
+a navigator.
+
+02:25.150 --> 02:26.120
+A map.
+
+02:26.300 --> 02:27.520
+A tracker...
+
+02:27.620 --> 02:29.118
+Are you getting it?
+
+02:31.050 --> 02:33.523
+These aren't four separate encoders.
+
+02:34.510 --> 02:36.121
+This is one thing.
+
+02:36.360 --> 02:38.350
+One super encoder.
+
+02:38.820 --> 02:40.907
+One walk through an airport.
+
+02:41.170 --> 02:45.510
+From two hundred and five frames, it builds one memory of this place.
+
+02:45.750 --> 02:49.420
+The map shows our walk. A decoder tracks the travelers.
+
+02:49.810 --> 02:52.388
+Find the yellow advertising sign.
+
+02:52.850 --> 02:55.517
+Plan the next eight seconds toward it.
+
+02:56.420 --> 02:58.760
+Different decoders. One shared memory.
+
+02:58.890 --> 03:00.360
+And we're calling it...
+
+03:00.490 --> 03:01.580
+Memor.
+
+03:03.250 --> 03:05.654
+Oh, and there's one more thing.
+
+03:07.540 --> 03:11.443
+Suppose we could stop time... and move the camera.
+
+03:12.540 --> 03:16.164
+Memor can even show you a view the camera never captured.
+
+03:16.970 --> 03:21.868
+So what happens when we give Memor more
+practice learning the shape of places?
+
+03:22.210 --> 03:26.682
+We tested one billion parameters at five stages of training.
+
+03:27.080 --> 03:32.847
+Eight times as many images. The same
+training budget for each skill as before.
+
+03:33.090 --> 03:38.539
+As camera positions got more accurate,
+all four skills improved overall.
+
+03:38.910 --> 03:43.480
+That's how learning geometry can help a machine make sense of space.
+
+03:43.940 --> 03:47.053
+And now you can take that memory with you.
