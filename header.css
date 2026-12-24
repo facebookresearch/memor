@@ -28,7 +28,7 @@
 #guide .project-sections {
   display: none;
 }
-@media not all and (min-width: 1024px) {
+@media not all and (min-width: 1080px) {
   .bar .navrow .quick,
   .bar .navrow .resources > .supplement-link {
     display: none;
@@ -44,7 +44,7 @@
     padding: 5px 0;
   }
 }
-@media (min-width: 1024px) and (max-width: 1210px) {
+@media (min-width: 1080px) and (max-width: 1210px) {
   .bar .navrow .contents-toggle {
     width: 44px;
     flex: none;
@@ -57,7 +57,7 @@
     height: 1px;
   }
 }
-@media (min-width: 1024px) and (max-width: 1120px) {
+@media (min-width: 1080px) and (max-width: 1120px) {
   .bar .navrow,
   .bar .navrow .quick,
   .bar .navrow .resources {
@@ -98,10 +98,13 @@
     gap: 12px;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 416px) {
+  /* Search remains in Contents when all four resource links need the row. */
   .bar .navrow .resources .search-open {
     display: none;
   }
+}
+@media (max-width: 380px) {
   .bar .navrow .resources {
     gap: 10px;
   }
@@ -118,6 +121,14 @@
   }
   .bar .navrow .home img {
     width: 24px;
+  }
+}
+@media (max-width: 350px) {
+  .bar .navrow .resources {
+    gap: 8px;
+  }
+  .bar .navrow .resources .solid {
+    padding-inline: 9px;
   }
 }
 /* Four advisors per line where space permits; two on narrow screens.
