@@ -23,6 +23,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://facebookresearch.github.io/memor/"
 Repository = "https://github.com/facebookresearch/memor"
+Paper = "https://arxiv.org/abs/2612.38632"
 Weights = "https://huggingface.co/facebook/memor"
 
 [project.scripts]

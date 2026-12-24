@@ -6,7 +6,7 @@
 <h3>Scaling Flexible Memory Decoding for Spatial Intelligence</h3>
 
 <a href="https://facebookresearch.github.io/memor/assets/memor_paper.pdf"><img src="https://img.shields.io/badge/Paper-PDF-b31b1b" alt="Paper (PDF)"></a>
-<img src="https://img.shields.io/badge/arXiv-Coming_Soon-b31b1b" alt="arXiv">
+<a href="https://arxiv.org/abs/2612.38632"><img src="https://img.shields.io/badge/arXiv-2612.38632-b31b1b" alt="arXiv:2612.38632"></a>
 <a href="https://facebookresearch.github.io/memor/"><img src="https://img.shields.io/badge/Project_Page-Memor-007ec6" alt="Project Page"></a>
 <a href="https://huggingface.co/facebook/memor"><img src="https://img.shields.io/badge/Hugging_Face-Weights-orange" alt="Hugging Face Weights"></a>
 
@@ -225,8 +225,13 @@ If you find Memor useful in your research, please cite:
              and Christian Richardt and Peter Hedman and Samuel Rota Bul{\`o}
              and Shubham Tulsiani and Sebastian Scherer and Wenshan Wang
              and Deva Ramanan and Peter Kontschieder},
-  journal = {arXiv preprint},
-  year    = {2026}
+  journal = {arXiv preprint arXiv:2612.38632},
+  year    = {2026},
+  eprint  = {2612.38632},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  doi     = {10.48550/arXiv.2612.38632},
+  url     = {https://arxiv.org/abs/2612.38632}
 }
 ```
 
